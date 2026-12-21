@@ -12,9 +12,9 @@ The page is laid out like a blueprint sheet: white paper, cobalt line
 work, typed labels, over a dark blue halftone. The paintings are the only color on the page, and the
 copy only labels things. It never describes the work.
 
-- **Title block:** a dashed box at the top with the HP mark, a small
-  moonphase dial, the visitor's local time, and the menu. The dial works
-  like a watch's: a starry disc with two moons turns half a revolution each
+- **Title block:** a dashed box at the top with the H mark (the tab
+  icon's H in its corner marks), a small moonphase dial, the visitor's
+  local time, and the menu. The dial works like a watch's: a starry disc with two moons turns half a revolution each
   lunar month, and it turns to today's phase when the page loads. Hover it
   to see the phase name.
 - **Label rows:** `LABEL - - - - LABEL - - - - LABEL` lines head each
@@ -76,8 +76,7 @@ Everything a visitor reads is in **`index.html`**.
 | Email, Instagram | the Info table and the Contact section (both places). |
 | Taglines | the first row above the name (`row--tags`). |
 
-Figure numbers, the "Fig. 01–09" range and the works count update
-themselves.
+Figure numbers and the "Fig. 01–09" range update themselves.
 
 ### Add a painting
 

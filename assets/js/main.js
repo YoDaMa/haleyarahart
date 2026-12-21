@@ -32,7 +32,6 @@
   if (year) year.textContent = new Date().getFullYear();
 
   var pieces = document.querySelectorAll('.piece');
-  each('[data-works]', function (el) { el.textContent = pad(pieces.length); });
   each('[data-fig-range]', function (el) { el.textContent = '01–' + pad(pieces.length); });
 
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
