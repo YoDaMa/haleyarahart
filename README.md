@@ -137,14 +137,22 @@ Then open http://localhost:8000.
 
 ## Publish
 
-GitHub Pages serves the `gh-pages` branch. To publish from your working
-branch instead, go to **Settings → Pages**, pick that branch, and choose
-`/ (root)`.
+**Cloudflare Workers** deploys the site from `main`: every merge to `main`
+goes live, and other branches get a preview address. `wrangler.jsonc` tells
+Cloudflare to serve this folder as a static site, with `404.html` for
+missing addresses; `.assetsignore` keeps files that aren't part of the site
+(this README, `tools/`, the config) from being published. The Worker's name
+in the Cloudflare dashboard must match `name` in `wrangler.jsonc`. To try it
+the way Cloudflare serves it: `npx wrangler dev`.
+
+**GitHub Pages** serves the `gh-pages` branch. To publish from `main`
+instead, go to **Settings → Pages**, pick that branch, and choose
+`/ (root)`. `404.html` works on both: it uses `/haleyarahart/` as its base
+on github.io and `/` everywhere else.
 
 **Moving to your own domain** (e.g. haleypannell.com): update the site's
 address in the `<head>` of `index.html` (the `canonical` link, `og:url`,
-`og:image` and the `url` and `image` lines in the structured data), and
-change `<base href="/haleyarahart/">` in `404.html` to `<base href="/">`.
+`og:image` and the `url` and `image` lines in the structured data).
 
 ## Files
 
