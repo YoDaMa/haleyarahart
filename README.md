@@ -1,6 +1,6 @@
-# Haley Pannell — Paintings
+# Haley Arah Pannell — Paintings
 
-Portfolio site for the painter Haley Pannell. It's a plain static site: one
+Portfolio site for the painter Haley Arah Pannell. It's a plain static site: one
 HTML page, one stylesheet and a small script. There's no build step, and
 nothing to install to run it.
 
@@ -8,13 +8,13 @@ Live preview: https://yodama.github.io/haleyarahart/
 
 ## The design
 
-The page is laid out like a blueprint sheet: one cobalt field, white line
-work, typed labels. The paintings are the only color on the page, and the
+The page is laid out like a blueprint sheet: white paper, cobalt line
+work, typed labels, over a dark blue halftone. The paintings are the only color on the page, and the
 copy only labels things. It never describes the work.
 
-- **Title block:** a dashed box at the top with the HP mark, a small
-  moonphase dial, the visitor's local time, and the menu. The dial works
-  like a watch's: a starry disc with two moons turns half a revolution each
+- **Title block:** a dashed box at the top with the H mark (the tab
+  icon's H in its corner marks), a small moonphase dial, the visitor's
+  local time, and the menu. The dial works like a watch's: a starry disc with two moons turns half a revolution each
   lunar month, and it turns to today's phase when the page loads. Hover it
   to see the phase name.
 - **Label rows:** `LABEL - - - - LABEL - - - - LABEL` lines head each
@@ -29,7 +29,8 @@ copy only labels things. It never describes the work.
   away on the grid image and swaps in the full-resolution photo when it has
   loaded. Click the painting (or press Z) to look closer at the paint
   surface: the enlarged photo follows the mouse, and on a phone you drag
-  it. Arrow keys or a swipe browse, and Esc steps out of the zoom, then
+  it. Prev / Next (or the arrow keys, or a swipe) browse; the buttons sink
+  in a little when pressed. Esc steps out of the zoom, then
   closes. The Back button closes the viewer too.
 - **Sharing:** every painting and section has its own link.
   - A painting: open it and press **Share**. On a phone this brings up the
@@ -45,7 +46,7 @@ copy only labels things. It never describes the work.
   shooting star streaks past behind the content. Both switch off when a
   visitor has reduced motion turned on.
 - **Halftone:** a printed halftone screen lies under everything: dark
-  1-bit dots on a 9-point grid, sized by slowly drifting clouds. Small dots
+  blue 1-bit dots on a 9-point grid, sized by slowly drifting clouds. Small dots
   are single pixels and crosses; the biggest are stepped circles that just
   touch, forming + shapes. The clouds swell and shrink on a slow breath,
   one every 9 seconds. It's drawn by the graphics card at 15 frames a
@@ -53,7 +54,7 @@ copy only labels things. It never describes the work.
   and is skipped on devices without graphics acceleration (and in print).
   To adjust it, see `the halftone` in `assets/js/main.js`: dot size and
   spacing (`CELL`, `RMAX`), pixel size (`PX`), the breath (`BREATH`) and the
-  ink strength (`A`).
+  ink color and strength (`u_ink`, `A`).
 - **Detail A** is a close-up of one painting at the photo's full
   resolution, with a small key showing where it comes from.
 - **Printing** the page (or saving it as a PDF) gives a plain catalog on
@@ -75,8 +76,7 @@ Everything a visitor reads is in **`index.html`**.
 | Email, Instagram | the Info table and the Contact section (both places). |
 | Taglines | the first row above the name (`row--tags`). |
 
-Figure numbers, the "Fig. 01–09" range and the works count update
-themselves.
+Figure numbers and the "Fig. 01–09" range update themselves.
 
 ### Add a painting
 
@@ -152,7 +152,7 @@ assets/fonts/              Inter Tight and Courier Prime, with their licenses
 assets/img/works/          the paintings: NN.jpg full size, NN-1000.jpg and NN-640.jpg for the grid
 assets/img/detail-a*.jpg   the close-up in Info
 assets/img/og.jpg          preview picture for shared links
-assets/img/grain.png       the faint print texture on the blue
+assets/img/grain.png       the faint print texture on the paper
 favicon.svg, assets/img/favicon-32.png, assets/img/apple-touch-icon.png
 tools/prepare-painting.py  makes the image files for a new painting
 tools/render-og.js         remakes og.jpg and the icons
