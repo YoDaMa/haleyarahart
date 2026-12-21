@@ -47,17 +47,19 @@ copy only labels things. It never describes the work.
   `assets/js/main.js` sets the gap). Both switch off when a
   visitor has reduced motion turned on.
 - **Halftone:** a printed halftone screen lies under everything: dark
-  blue 1-bit dots on a 9-point grid. Their size follows waves rolling
-  across the page from the upper left: on a crest the dots grow into
-  stepped circles that just touch, in a trough they vanish. Drifting
-  clouds bend the crests so they never look ruled. As the page scrolls,
-  the halftone moves up at half its speed (parallax). It's drawn by the
-  graphics card at 30 frames a second, pauses while the viewer is open,
-  holds still with reduced motion, and is skipped on devices without
-  graphics acceleration (and in print). To adjust it, see `the halftone`
-  in `assets/js/main.js`: dot size and spacing (`CELL`, `RMAX`), pixel
-  size (`PX`), wave speed (`SPEED`), parallax (`DEPTH`), wavelength (`L1`, `L2`, from `CLOUD`)
-  and the ink color and strength (`u_ink`, `A`).
+  blue 1-bit dots on a 9-point grid, sized by clouds of random shape. Small
+  dots are single pixels and crosses; the biggest are stepped circles that
+  just touch, forming + shapes. The clouds swell and shrink on a slow
+  breath, one every 9 seconds, while they travel across the page from the
+  upper left; their finer detail travels a little faster, so they roll and
+  change as they go. As the page scrolls, the halftone moves up at half
+  its speed (parallax). It's drawn by the graphics card at 30 frames a
+  second, pauses while the viewer is open, holds still with reduced
+  motion, and is skipped on devices without graphics acceleration (and in
+  print). To adjust it, see `the halftone` in `assets/js/main.js`: dot size
+  and spacing (`CELL`, `RMAX`), pixel size (`PX`), cloud size (`CLOUD`),
+  travel speed (`SPEED`), the breath (`BREATH`), parallax (`DEPTH`) and the
+  ink color and strength (`u_ink`, `A`).
 - **Detail A** is a close-up of one painting at the photo's full
   resolution, with a small key showing where it comes from.
 - **Printing** the page (or saving it as a PDF) gives a plain catalog on
