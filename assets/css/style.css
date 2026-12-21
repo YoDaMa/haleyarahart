@@ -664,6 +664,11 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 
    --room-h height the room picture is drawn at
    --floor  height of the floor on screen;  --base  of the skirting board
+   --m      one metre of the room on screen: the picture shows 3.3 m of wall
+            in its height. The painting is hung at its real size by it
+            (--hin, its height in inches, set by main.js), and the frames
+            and the mat are their real widths, unless the screen is too
+            small to hold the painting, when it is fitted to the wall.
    --frame  width of the frame's face;  --mat  the white mat between canvas and frame
    --lip    how far the frame stands proud of the mat (sets its shadow on it)
    --hang   bare wall between the frame and the skirting board
@@ -673,12 +678,17 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   --room-h: max(100vh, 100vw / 2.6667);       /* room-wide is 2.6667:1 */
   --floor: calc(var(--room-h) * 0.25);
   --base: calc(var(--room-h) * 0.0455);
-  --frame: clamp(3px, 0.38vmin, 4.5px);
-  --mat: clamp(8px, 2vmin, 20px);
+  --m: calc(var(--room-h) / 3.3);
+  --frame: max(2.5px, var(--m) * 0.011);      /* 11 mm */
+  --mat: max(5px, var(--m) * 0.045);          /* 45 mm */
   --lip: 2px;
   --hang: clamp(18px, 5vh, 60px);
   --label: 0px;
-  --edge: calc(2 * (var(--frame) + var(--mat)));
+  /* room is always kept for the widest frame (the gilded one), so the painting
+     is the same size on the wall whichever frame is chosen; --slack is how
+     much narrower than that the chosen frame and mat are, on each side */
+  --edge: calc(2 * (max(14px, var(--m) * 0.09) + max(5px, var(--m) * 0.045)));
+  --slack: calc(var(--edge) / 2 - var(--frame) - var(--mat));
   background: #e4e0da;
 }
 @media (max-aspect-ratio: 1 / 1) {
@@ -723,9 +733,11 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 }
 .viewer.is-gallery .viewer__img {
   width: min(100vw - 2 * var(--gutter) - var(--edge) - 16px,
-             (100vh - 70px - var(--floor) - var(--base) - var(--hang) - var(--label) - var(--edge) - 24px) * var(--ar, 0.8));
+             (100vh - 70px - var(--floor) - var(--base) - var(--hang) - var(--label) - var(--edge) - 24px) * var(--ar, 0.8),
+             var(--hin, 24) * 0.0254 * var(--m) * var(--ar, 0.8));
   width: min(100vw - 2 * var(--gutter) - var(--edge) - 16px,
-             (100dvh - 70px - var(--floor) - var(--base) - var(--hang) - var(--label) - var(--edge) - 24px) * var(--ar, 0.8));
+             (100dvh - 70px - var(--floor) - var(--base) - var(--hang) - var(--label) - var(--edge) - 24px) * var(--ar, 0.8),
+             var(--hin, 24) * 0.0254 * var(--m) * var(--ar, 0.8));
 }
 /* The frame and its mat. The mat is a border of off-white board between
    canvas and frame, its cut edge showing as a brighter line round the
@@ -780,12 +792,12 @@ h1, h2, h3, p, dl, dd { margin: 0; }
    under the same lights (tools/room/): a square frame, of which the corners
    are drawn once and the middle of each side repeated along it. The plain
    colour stands in until the picture arrives. */
-.viewer.is-gallery.frame-wood { --frame: clamp(10px, 2.3vmin, 23px); --lip: 3px; }
+.viewer.is-gallery.frame-wood { --frame: max(6px, var(--m) * 0.024); --lip: 3px; }      /* 24 mm */
 .viewer.is-gallery.frame-wood .plate {
   border-color: #8f6a45;
   border-image: url("../img/frame-wood.webp") 120 / calc(var(--frame) * 2) round;
 }
-.viewer.is-gallery.frame-gilt { --frame: clamp(26px, 5.8vmin, 62px); --mat: clamp(9px, 2.2vmin, 22px); --lip: 5px; }
+.viewer.is-gallery.frame-gilt { --frame: max(14px, var(--m) * 0.09); --lip: 4px; }     /* 90 mm */
 .viewer.is-gallery.frame-gilt .plate {
   border-color: #a98331;
   border-image: url("../img/frame-gilt.webp") 270 / calc(var(--frame) * 1.5) round;
@@ -806,8 +818,9 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   --small: 0.34;
   appearance: none;
   position: absolute;
-  left: calc(100% + clamp(14px, 1.7vw, 28px));
-  bottom: 4%;
+  /* placed from the widest frame's edge, so it stays put when the frame changes */
+  left: calc(100% + var(--slack) + clamp(14px, 1.7vw, 28px));
+  bottom: calc(var(--m) * 0.04 - var(--slack));
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -865,7 +878,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 }
 @media (max-width: 1100px), (max-aspect-ratio: 4 / 3) {
   .viewer.is-gallery { --label: 44px; }
-  .viewer.is-gallery .viewer__label { left: 0; bottom: auto; top: calc(100% + 12px); transform-origin: 0 0; }
+  .viewer.is-gallery .viewer__label { left: calc(-1 * var(--slack)); bottom: auto; top: calc(100% + var(--slack) + 12px); transform-origin: 0 0; }
 }
 /* Phones: the painting hangs a little lower, and the label is a touch larger */
 @media (max-width: 600px) {
@@ -873,13 +886,13 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   .viewer.is-gallery .viewer__label { --small: 0.4; }
 }
 
-/* A phone held sideways has little wall to hang on: slimmer frames and mat,
-   so the painting keeps most of it */
-@media (max-height: 500px) {
-  .viewer.is-gallery { --mat: 5px; }
-  .viewer.is-gallery.frame-none { --mat: 0px; }
-  .viewer.is-gallery.frame-wood { --frame: 7px; }
-  .viewer.is-gallery.frame-gilt { --frame: 15px; --mat: 5px; --lip: 2px; }
+/* Browsers draw borders in whole pixels: make the frames whole pixels wide
+   to begin with, so the sums that hold the label in place come out exact */
+@supports (width: round(down, 1px, 1px)) {
+  .viewer.is-gallery { --frame: round(down, max(3px, var(--m) * 0.011), 1px); }
+  .viewer.is-gallery.frame-none { --frame: 0px; }
+  .viewer.is-gallery.frame-wood { --frame: round(down, max(6px, var(--m) * 0.024), 1px); }
+  .viewer.is-gallery.frame-gilt { --frame: round(down, max(14px, var(--m) * 0.09), 1px); }
 }
 
 /* Prev / Next, the view switch and the choice of frame stand on the floor;

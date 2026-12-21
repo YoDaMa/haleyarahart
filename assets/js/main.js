@@ -357,7 +357,9 @@
       ar: (+thumb.getAttribute('width') || 4) / (+thumb.getAttribute('height') || 5),
       alt: thumb.alt,
       title: text(piece.querySelector('.piece__title')),
-      meta: text(piece.querySelector('.piece__meta'))
+      meta: text(piece.querySelector('.piece__meta')),
+      // "36 × 48 in" in the details: Gallery view hangs the painting at that size
+      size: (text(piece.querySelector('.piece__meta')).match(/(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?)\s*in\b/i) || []).slice(1).map(Number)
     };
   });
 
@@ -379,6 +381,11 @@
     setZoom(false);
     setLabel(false);
     viewer.style.setProperty('--ar', work.ar.toFixed(4));
+    // its height in inches: the longer measurement if it is taller than wide.
+    // A painting with no size given is hung as 24 in on its longer side.
+    var longer = work.size.length === 2 ? Math.max(work.size[0], work.size[1]) : 24;
+    var shorter = work.size.length === 2 ? Math.min(work.size[0], work.size[1]) : 24 * Math.min(work.ar, 1 / work.ar);
+    viewer.style.setProperty('--hin', (work.ar <= 1 ? longer : shorter).toFixed(2));
     title.textContent = work.title;
     meta.textContent = work.meta;
     if (labelTitle) labelTitle.textContent = work.title;     // the wall label in Gallery view

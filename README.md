@@ -41,6 +41,12 @@ copy only labels things. It never describes the work.
   the painting as large as the screen allows on plain white. The switch is
   at the bottom right (or press G), and a visitor's choice is remembered on
   their device.
+- **Real sizes:** in Gallery view each painting hangs at its real size
+  against the room (the wall shown is 3.3 m high), read from the size in its
+  details line, for example `36 × 48 in`. A painting with no size there is
+  hung as 24 in on its longer side, so add the size when you know it. On a
+  screen too small for that, the painting is fitted to the wall instead.
+  Changing the frame does not change the painting's size or move the label.
 - **Frames:** in Gallery view the buttons at the bottom left (or the F key)
   change what the painting hangs in: **No frame** (the bare canvas),
   **Black** (a thin black frame, the default), **Wood** (oak) or **Gilded**
