@@ -50,12 +50,13 @@ copy only labels things. It never describes the work.
   blue 1-bit dots on a 9-point grid. Their size follows waves rolling
   across the page from the upper left: on a crest the dots grow into
   stepped circles that just touch, in a trough they vanish. Drifting
-  clouds bend the crests so they never look ruled. It's drawn by the
+  clouds bend the crests so they never look ruled. As the page scrolls,
+  the halftone moves up at half its speed (parallax). It's drawn by the
   graphics card at 30 frames a second, pauses while the viewer is open,
   holds still with reduced motion, and is skipped on devices without
   graphics acceleration (and in print). To adjust it, see `the halftone`
   in `assets/js/main.js`: dot size and spacing (`CELL`, `RMAX`), pixel
-  size (`PX`), wave speed (`SPEED`), wavelength (`L1`, `L2`, from `CLOUD`)
+  size (`PX`), wave speed (`SPEED`), parallax (`DEPTH`), wavelength (`L1`, `L2`, from `CLOUD`)
   and the ink color and strength (`u_ink`, `A`).
 - **Detail A** is a close-up of one painting at the photo's full
   resolution, with a small key showing where it comes from.

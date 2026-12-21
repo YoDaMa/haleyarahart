@@ -134,10 +134,12 @@
      CLOUD size of the cloud patches, in screen points (smaller on phones,
            so a single cloud never covers the whole screen); the waves'
            length is set from it
-     SPEED how fast the crests travel, in screen points a second */
+     SPEED how fast the crests travel, in screen points a second
+     DEPTH parallax: how far the screen moves for each point the page
+           scrolls (0 = pinned to the screen, 1 = scrolls with the page) */
 
   (function halftone() {
-    var PX = 1, CELL = 9, RMAX = 4.4, SPEED = 70;
+    var PX = 1, CELL = 9, RMAX = 4.4, SPEED = 70, DEPTH = 0.5;
     function cloud() { return Math.max(170, Math.min(340, document.documentElement.clientWidth * 0.24)); }
     var layer = document.createElement('div');
     layer.className = 'halftone';
@@ -167,6 +169,7 @@
       '#endif',
       'uniform float u_h;',       // canvas height, in bitmap pixels
       'uniform float u_t;',       // seconds
+      'uniform float u_scroll;',  // parallax offset, bitmap pixels
       'uniform vec2 u_phase;',    // how far each swell has rolled, in wavelengths (0..1)
       'uniform vec4 u_ink;',      // dot color, premultiplied
       'uniform float u_cell;',    // dot pitch, bitmap pixels
@@ -186,7 +189,7 @@
       '                 mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);',
       '}',
       'void main() {',
-      '  vec2 px = floor(vec2(gl_FragCoord.x, u_h - gl_FragCoord.y));',
+      '  vec2 px = floor(vec2(gl_FragCoord.x, u_h - gl_FragCoord.y + u_scroll));',
       '  vec2 cell = floor(px / u_cell);',
       '  vec2 center = cell * u_cell + floor(u_cell * 0.5);',
       '  vec2 q = center / u_cloud;',
@@ -233,7 +236,7 @@
       gl.enableVertexAttribArray(p);
       gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
       loc = { h: gl.getUniformLocation(prog, 'u_h'), t: gl.getUniformLocation(prog, 'u_t'),
-              phase: gl.getUniformLocation(prog, 'u_phase'), ink: gl.getUniformLocation(prog, 'u_ink') };
+              phase: gl.getUniformLocation(prog, 'u_phase'), scroll: gl.getUniformLocation(prog, 'u_scroll'), ink: gl.getUniformLocation(prog, 'u_ink') };
       gl.uniform1f(gl.getUniformLocation(prog, 'u_cell'), CELL);
       gl.uniform1f(gl.getUniformLocation(prog, 'u_rmax'), RMAX);
       loc.cloud = gl.getUniformLocation(prog, 'u_cloud');
@@ -259,8 +262,13 @@
       return true;
     }
 
-    var start = performance.now(), last = 0, viewer = document.querySelector('.viewer');
+    var start = performance.now(), last = 0, drawnScroll = -1, viewer = document.querySelector('.viewer');
+    // Parallax: the screen slides up as the page scrolls down, at DEPTH of its
+    // speed. Whole pixels only, so the dots stay crisp. Off with reduced motion.
+    function scrolled() { return still ? 0 : Math.round(window.scrollY * DEPTH / PX); }
     function draw(now) {
+      drawnScroll = scrolled();
+      gl.uniform1f(loc.scroll, drawnScroll);
       var t = (now - start) / 1000 + 40;        // start mid-drift, not at the field's origin
       if (still) t = 40;
       gl.uniform1f(loc.t, t);
@@ -272,7 +280,9 @@
     function frame(now) {
       if (!ready) return;
       requestAnimationFrame(frame);
-      if (now - last < 31) return;               // 30 frames a second keeps the rolling smooth
+      // 30 frames a second keeps the rolling smooth; while the page scrolls,
+      // every frame, so the parallax keeps up with it
+      if (now - last < 31 && scrolled() === drawnScroll) return;
       if (viewer && viewer.open) return;         // hidden behind the viewer anyway
       last = now;
       draw(now);
