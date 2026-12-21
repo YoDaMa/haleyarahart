@@ -33,6 +33,17 @@ copy only labels things. It never describes the work.
   it. Prev / Next (or the arrow keys, or a swipe) browse; the buttons sink
   in a little when pressed. Esc steps out of the zoom, then
   closes. The Back button closes the viewer too.
+- **Gallery and Simple views:** the viewer opens in **Gallery** view: the
+  painting hangs in a slim dark frame in a Parisian room, on a panelled
+  white wall above a moulded skirting board and an oak floor laid in
+  chevrons, with afternoon sun across the boards. A small wall label in
+  black type sits by the painting, as in a museum; it grows to reading size
+  when hovered, clicked or tapped. **Simple** shows the painting as large
+  as the screen allows on plain white. The switch is at the bottom right
+  (or press G), and a visitor's choice is remembered on their device. The
+  room is all CSS (`.room` in `style.css`) apart from the parquet, one
+  repeating tile, `assets/img/floor.jpg`, drawn by `tools/make-floor.py`.
+  The panelling shows on wide screens only.
 - **Sharing:** every painting and section has its own link.
   - A painting: open it and press **Share**. On a phone this brings up the
     share sheet; on a computer it copies the link, e.g.
@@ -77,12 +88,12 @@ Everything a visitor reads is in **`index.html`**.
 
 | What | Where |
 | --- | --- |
-| Painting titles and details | each `<li class="piece">`. **The titles (Untitled I–IX) are placeholders.** Each work's details read "Mixed media on canvas"; add size and year if you like, e.g. `Mixed media on canvas, 24 × 30 in, 2025`. |
+| Painting titles and details | each `<li class="piece">`. **The titles (Untitled I–X) are placeholders.** Each work's details read "Mixed media on canvas"; add size and year if you like, e.g. `Mixed media on canvas, 24 × 30 in, 2025`. |
 | About text | `.info__text`, and the rows of the `.spec` table (practice, medium, location, contact). A CV row example is in a comment. |
 | Email, Instagram | the Info table and the Contact section (both places). |
 | Taglines | the first row above the name (`row--tags`). |
 
-Figure numbers and the "Fig. 01–09" range update themselves.
+Figure numbers and the "Fig. 01–10" range update themselves.
 
 ### Add a painting
 
@@ -91,20 +102,22 @@ Figure numbers and the "Fig. 01–09" range update themselves.
 2. Run the helper. It needs Python and Pillow (`pip install pillow`):
 
    ```bash
-   python3 tools/prepare-painting.py ~/Desktop/new-painting.jpg 10 --title "Untitled X"
+   python3 tools/prepare-painting.py ~/Desktop/new-painting.jpg 11 --title "Untitled XI"
    ```
 
-   It writes `10.jpg` (full size, for the viewer), `10-1000.jpg` and
-   `10-640.jpg` (for the grid) into `assets/img/works/`, keeping the
+   It writes `11.jpg` (full size, for the viewer), `11-1000.jpg` and
+   `11-640.jpg` (for the grid) into `assets/img/works/`, keeping the
    photo's color profile and dropping camera data such as location.
 3. Paste the `<li>` it prints into the list of works in `index.html`, and
    fill in the description, title and details. The `id` becomes the
-   painting's link (`#untitled-x`), so keep it unique.
+   painting's link (`#untitled-xi`), so keep it unique.
 
 Works 04–09 were cropped from phone photos and straightened for
 perspective. Their colors are as photographed, and they keep the phones'
 Display P3 color profile, so the paint shows its full color on screens
-that support it.
+that support it. Work 10 arrived without a color profile, so browsers
+show it as sRGB; a thin dark strip of the canvas's edge was trimmed from
+its left side.
 
 ### Detail A
 
@@ -166,7 +179,9 @@ assets/img/works/          the paintings: NN.jpg full size, NN-1000.jpg and NN-6
 assets/img/detail-a*.jpg   the close-up in Info
 assets/img/og.jpg          preview picture for shared links
 assets/img/grain.png       the faint print texture on the paper
+assets/img/floor.jpg       the parquet tile for the viewer's Gallery view
 favicon.svg, assets/img/favicon-32.png, assets/img/apple-touch-icon.png
 tools/prepare-painting.py  makes the image files for a new painting
+tools/make-floor.py        redraws floor.jpg (needs numpy and Pillow)
 tools/render-og.js         remakes og.jpg and the icons
 ```

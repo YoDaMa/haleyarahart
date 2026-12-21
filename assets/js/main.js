@@ -322,10 +322,12 @@
   })();
 
   /* ---------------------------------------------------------- the viewer */
-  /* One painting at a time, as large as the screen allows. It opens on the
-     grid image (already loaded) and swaps in the full-resolution photo.
-     Click the picture (or press Z) to look closer at the surface. Each work
-     has its own link (…/#untitled-iv) and the Back button closes it. */
+  /* One painting at a time. It opens on the grid image (already loaded) and
+     swaps in the full-resolution photo. Two views: Gallery (the default)
+     hangs it framed on a wall above a wooden floor; Simple shows it as
+     large as the screen allows on plain white. Click the picture (or press
+     Z) to look closer at the surface. Each work has its own link
+     (…/#untitled-iv) and the Back button closes it. */
 
   var viewer = document.querySelector('.viewer');
   var links = Array.prototype.slice.call(document.querySelectorAll('.piece__link'));
@@ -337,6 +339,9 @@
   var meta = viewer.querySelector('[data-meta]');
   var count = viewer.querySelector('[data-count]');
   var zoomButton = viewer.querySelector('[data-zoom]');
+  var labelTitle = viewer.querySelector('[data-label-title]');
+  var labelMeta = viewer.querySelector('[data-label-meta]');
+  var label = viewer.querySelector('[data-label]');
   var pageTitle = document.title, artist = pageTitle.split(' — ')[0];
   var index = 0, token = 0, loadingTimer = 0, closingByHistory = false, opener = null;
 
@@ -372,9 +377,12 @@
     index = (i + works.length) % works.length;
     var work = works[index], mine = ++token;
     setZoom(false);
+    setLabel(false);
     viewer.style.setProperty('--ar', work.ar.toFixed(4));
     title.textContent = work.title;
     meta.textContent = work.meta;
+    if (labelTitle) labelTitle.textContent = work.title;     // the wall label in Gallery view
+    if (labelMeta) labelMeta.textContent = work.meta;
     count.textContent = 'Fig. ' + pad(index + 1) + ' / ' + pad(works.length);
     img.alt = work.alt;
     document.title = work.title + ' — ' + artist;
@@ -526,6 +534,35 @@
 
   window.addEventListener('resize', function () { if (zoomed) setZoom(false); });
 
+  /* -- the wall label is small, as in a museum; hovering enlarges it (CSS),
+     and a click or tap keeps it enlarged until the next click anywhere */
+
+  function setLabel(on) {
+    if (!label) return;
+    label.classList.toggle('is-open', !!on);
+    label.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  /* -- two views: Gallery (framed, on a wall) and Simple (plain white).
+     Gallery is the default; a visitor's choice is remembered. */
+
+  var VIEW_KEY = 'viewer-view', view = 'gallery';
+  try { if (localStorage.getItem(VIEW_KEY) === 'simple') view = 'simple'; } catch (err) { /* storage off */ }
+
+  function setView(next, byVisitor) {
+    view = next === 'simple' ? 'simple' : 'gallery';
+    setZoom(false);                          // the picture changes size between views
+    setLabel(false);
+    viewer.classList.toggle('is-gallery', view === 'gallery');
+    each('.viewer [data-view]', function (button) {
+      button.setAttribute('aria-pressed', button.getAttribute('data-view') === view ? 'true' : 'false');
+    });
+    if (!byVisitor) return;
+    try { localStorage.setItem(VIEW_KEY, view); } catch (err) { /* storage off */ }
+    if (!still && stage.animate) stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+  }
+  setView(view, false);
+
   var down = null, moved = false;
   stage.addEventListener('pointerdown', function (e) {
     down = { x: e.clientX, y: e.clientY, t: Date.now(), type: e.pointerType, ox: origin.x, oy: origin.y };
@@ -575,17 +612,23 @@
   // Quick clicks count as double and triple clicks, which would select the
   // button's label: stop that before it starts (the click still goes through).
   viewer.addEventListener('mousedown', function (e) {
-    if (e.detail > 1 && e.target.closest('.btn')) e.preventDefault();
+    if (e.detail > 1 && e.target.closest('.btn, .viewer__label')) e.preventDefault();
   });
 
   viewer.addEventListener('click', function (e) {
     var t = e.target;
+    var wasOpen = label && label.classList.contains('is-open');
+    setLabel(false);
+    if (t.closest('[data-label]')) { setLabel(!wasOpen); return; }
+    if (wasOpen && (t === stage || t.closest('.viewer__hang')) && t !== img) return;   // that click put the label away
     press(t.closest('.btn'));
     if (t.closest('[data-close]')) { viewer.close(); return; }
     if (t.closest('[data-prev]')) { go(-1); return; }
     if (t.closest('[data-next]')) { go(1); return; }
     if (t.closest('[data-zoom]')) { setZoom(!zoomed); return; }
     if (t.closest('[data-share]')) { share(); return; }
+    var viewButton = t.closest('[data-view]');
+    if (viewButton) { setView(viewButton.getAttribute('data-view'), true); return; }
     if (moved) return;                      // that was a drag or a swipe, not a click
     if (t === img) {
       if (zoomed) { setZoom(false); return; }
@@ -607,12 +650,14 @@
       case 'ArrowUp': if (zoomed) { e.preventDefault(); setOrigin(origin.x, origin.y - step); } break;
       case 'ArrowDown': if (zoomed) { e.preventDefault(); setOrigin(origin.x, origin.y + step); } break;
       case 'z': case 'Z': e.preventDefault(); setZoom(!zoomed); break;
+      case 'g': case 'G': e.preventDefault(); setView(view === 'gallery' ? 'simple' : 'gallery', true); break;
     }
   });
 
   // Esc steps back out of the zoom first, then closes
   viewer.addEventListener('cancel', function (e) {
     if (zoomed) { e.preventDefault(); setZoom(false); }
+    else if (label && label.classList.contains('is-open')) { e.preventDefault(); setLabel(false); }
   });
 
   // A link straight to one painting (…/#untitled-iv) opens it

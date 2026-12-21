@@ -45,7 +45,7 @@
 
   <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/courier-prime.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261221d">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261221h">
   <script>
     document.documentElement.classList.add('js');
     // Start at the top: no jumping back to where a reload left off, and menu
@@ -76,7 +76,7 @@
       window.addEventListener('load', function () { toSection(); setTimeout(toSection, 0); });
     }
   </script>
-  <script defer src="assets/js/main.js?v=20261221d"></script>
+  <script defer src="assets/js/main.js?v=20261221h"></script>
 </head>
 <body>
   <a class="skip" href="#work">Skip to the work</a>
@@ -132,9 +132,9 @@
       </section>
 
       <section class="work" id="work" aria-labelledby="work-title">
-        <div class="row"><h2 id="work-title">Work</h2><i></i><span>Fig. <span data-fig-range>01–09</span></span><i></i><span aria-hidden="true">↓</span></div>
+        <div class="row"><h2 id="work-title">Work</h2><i></i><span>Fig. <span data-fig-range>01–10</span></span><i></i><span aria-hidden="true">↓</span></div>
 
-        <!-- To add a painting, run:  python3 tools/prepare-painting.py photo.jpg 10
+        <!-- To add a painting, run:  python3 tools/prepare-painting.py photo.jpg 11
              It makes the image files and prints a <li> to paste below.
              Each <li> needs a unique id (it becomes the link to that work,
              e.g. …/#untitled-iv). Figure numbers and counts update on their own. -->
@@ -265,6 +265,20 @@
               <p class="piece__meta">Mixed media on canvas</p>
             </div>
           </li>
+          <li class="piece" id="untitled-x">
+            <a class="piece__link" href="assets/img/works/10.jpg">
+              <span class="plate"><img src="assets/img/works/10-1000.jpg"
+                srcset="assets/img/works/10-640.jpg 209w, assets/img/works/10-1000.jpg 327w"
+                sizes="(max-width: 600px) min(calc(100vw - 56px), calc(72vh * 0.327)), (max-width: 1000px) calc(45vw * 0.409), (min-width: 1680px) calc(500px * 0.409), calc(30vw * 0.409)"
+                width="327" height="1000" loading="lazy" decoding="async"
+                alt="Tall, narrow painting covered in thick, crumpled paint: black and silver scattered with yellow, red, orange, sky blue, green and maroon."></span>
+            </a>
+            <div class="piece__caption">
+              <p class="piece__fig"><i></i></p>
+              <h3 class="piece__title">Untitled X</h3>
+              <p class="piece__meta">Mixed media on canvas</p>
+            </div>
+          </li>
         </ul>
       </section>
 
@@ -324,7 +338,14 @@
   </div>
 
   <!-- Full-screen view of one painting (opened by assets/js/main.js) -->
-  <dialog class="viewer" aria-label="Painting viewer">
+  <dialog class="viewer is-gallery" aria-label="Painting viewer">
+    <!-- Gallery view: a panelled white wall, a skirting board and a wooden
+         floor behind the painting. Decoration only; Simple view hides it. -->
+    <div class="room" aria-hidden="true">
+      <div class="room__wall"><i></i><i></i><i></i></div>
+      <div class="room__floor"><i></i></div>
+      <div class="room__base"></div>
+    </div>
     <div class="viewer__bar">
       <p class="viewer__count"><span data-count></span><span class="viewer__status" aria-hidden="true">Loading</span><span class="viewer__toast" role="status" data-toast></span></p>
       <div class="viewer__tools">
@@ -334,11 +355,20 @@
       </div>
     </div>
     <div class="viewer__stage" data-stage>
-      <span class="plate"><img class="viewer__img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" data-img></span>
+      <div class="viewer__hang">
+        <span class="plate"><img class="viewer__img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" data-img></span>
+        <!-- The wall label in Gallery view: small, and larger on hover or click.
+             The caption below says the same for screen readers. -->
+        <button class="viewer__label" type="button" data-label aria-pressed="false" aria-label="Enlarge the wall label"><span class="viewer__label-artist">Haley Arah Pannell</span><span class="viewer__label-title" data-label-title></span><span data-label-meta></span></button>
+      </div>
     </div>
     <div class="viewer__bar viewer__bar--bottom">
       <p class="viewer__caption"><span class="viewer__title" data-title></span><span data-meta></span></p>
       <div class="viewer__nav">
+        <div class="viewer__views" role="group" aria-label="View">
+          <button class="btn" type="button" data-view="gallery" aria-pressed="true" title="Hung on a gallery wall (G)">Gallery</button>
+          <button class="btn" type="button" data-view="simple" aria-pressed="false" title="On a plain white background (G)">Simple</button>
+        </div>
         <button class="btn" type="button" data-prev><span aria-hidden="true">←</span> Prev</button>
         <button class="btn" type="button" data-next>Next <span aria-hidden="true">→</span></button>
       </div>
