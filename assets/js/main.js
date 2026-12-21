@@ -110,31 +110,34 @@
         { transform: heading + 'translateX(' + dist + 'px) scaleX(1)', opacity: 0 }
       ], { duration: rand(800, 1300), easing: 'cubic-bezier(0.3, 0, 0.6, 1)' }).onfinish = function () {
         el.remove();
-        later(meteor, 16, 40);
+        later(meteor, 6, 15);
       };
     };
 
-    later(meteor, 8, 14);
+    later(meteor, 3, 6);
   }
 
   /* ------------------------------------------------------- the halftone */
-  /* A printed halftone screen under the white sheet: dark blue 1-bit dots on a 9px grid,
-     their size set by slow drifting clouds. Small dots are single pixels
-     and crosses; big ones are stepped circles that just touch, forming +
-     shapes at the densest points. The clouds swell and shrink on a slow
-     breath (one every 9 seconds). Drawn by the graphics card, and only
-     where there is one: devices that would have to draw it in software skip
-     it. It starts once the page has loaded; with reduced motion it holds
-     still.
+  /* A printed halftone screen under the white sheet: dark blue 1-bit dots
+     on a 9px grid. Their size follows waves rolling across the page: two
+     swells, one long and one shorter, travel from the upper left toward the
+     lower right, their crests bent by drifting clouds so they never look
+     ruled. On a crest the dots grow into stepped circles that just touch;
+     in a trough they shrink to single pixels and vanish. Drawn by the
+     graphics card, and only where there is one: devices that would have to
+     draw it in software skip it. It starts once the page has loaded; with
+     reduced motion it holds still.
 
      PX    screen points per bitmap pixel (2 = chunkier pixels)
      CELL  dot pitch, in bitmap pixels (odd, so every dot has a center pixel)
      RMAX  largest dot radius, in bitmap pixels (CELL / 2 = just touching)
      CLOUD size of the cloud patches, in screen points (smaller on phones,
-           so a single cloud never covers the whole screen) */
+           so a single cloud never covers the whole screen); the waves'
+           length is set from it
+     SPEED how fast the crests travel, in screen points a second */
 
   (function halftone() {
-    var PX = 1, CELL = 9, RMAX = 4.4;
+    var PX = 1, CELL = 9, RMAX = 4.4, SPEED = 70;
     function cloud() { return Math.max(170, Math.min(340, document.documentElement.clientWidth * 0.24)); }
     var layer = document.createElement('div');
     layer.className = 'halftone';
@@ -164,7 +167,7 @@
       '#endif',
       'uniform float u_h;',       // canvas height, in bitmap pixels
       'uniform float u_t;',       // seconds
-      'uniform float u_breath;',  // 0 (out) .. 1 (in)
+      'uniform vec2 u_phase;',    // how far each swell has rolled, in wavelengths (0..1)
       'uniform vec4 u_ink;',      // dot color, premultiplied
       'uniform float u_cell;',    // dot pitch, bitmap pixels
       'uniform float u_rmax;',    // largest dot radius, bitmap pixels
@@ -188,11 +191,17 @@
       '  vec2 center = cell * u_cell + floor(u_cell * 0.5);',
       '  vec2 q = center / u_cloud;',
       '  float t = u_t;',
-      '  float n = 0.55 * noise(vec3(q + vec2(t * 0.010, t * 0.004), t * 0.018))',
-      '          + 0.30 * noise(vec3(q * 2.1 + 17.0, t * 0.030))',
-      '          + 0.15 * noise(vec3(q * 4.3 + 41.0, t * 0.045));',
-      '  float lo = 0.53 - 0.08 * u_breath;',          // breathing in: the clouds spread
-      '  float cov = smoothstep(lo, lo + 0.36, n);',
+      // drifting clouds: they bend the crests and vary their height
+      '  float n = 0.6 * noise(vec3(q + vec2(t * 0.020, t * 0.008), t * 0.025))',
+      '          + 0.4 * noise(vec3(q * 2.3 + 17.0, t * 0.040));',
+      // two swells rolling toward the lower right, at slightly different angles
+      '  float L1 = u_cloud * 1.5, L2 = u_cloud * 0.95;',
+      '  vec2 d1 = vec2(0.94, 0.34), d2 = vec2(0.80, 0.60);',
+      '  float w1 = sin(6.2832 * (dot(center, d1) / L1 - u_phase.x) + 1.6 * n);',
+      '  float w2 = sin(6.2832 * (dot(center, d2) / L2 - u_phase.y) + 1.2 * n + 1.7);',
+      '  float wave = 0.65 * w1 + 0.35 * w2;',         // -1 trough .. 1 crest
+      '  float field = 0.5 + 0.5 * wave + 0.3 * (n - 0.5);',
+      '  float cov = smoothstep(0.45, 0.95, field);',
       '  cov *= 0.75 + 0.5 * hash(vec3(cell, 3.0));',  // grain: no two dots quite alike
       '  float r = sqrt(clamp(cov, 0.0, 1.0)) * u_rmax;',
       // hard-edged pixels, like a 1-bit bitmap; tiny dots vanish instead of
@@ -224,12 +233,12 @@
       gl.enableVertexAttribArray(p);
       gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
       loc = { h: gl.getUniformLocation(prog, 'u_h'), t: gl.getUniformLocation(prog, 'u_t'),
-              breath: gl.getUniformLocation(prog, 'u_breath'), ink: gl.getUniformLocation(prog, 'u_ink') };
+              phase: gl.getUniformLocation(prog, 'u_phase'), ink: gl.getUniformLocation(prog, 'u_ink') };
       gl.uniform1f(gl.getUniformLocation(prog, 'u_cell'), CELL);
       gl.uniform1f(gl.getUniformLocation(prog, 'u_rmax'), RMAX);
       loc.cloud = gl.getUniformLocation(prog, 'u_cloud');
       // dark blue ink, a shade deeper than the line work (premultiplied)
-      var A = 0.24;
+      var A = 0.28;
       gl.uniform4f(loc.ink, 0.11 * A, 0.24 * A, 0.62 * A, A);
       return true;
     }
@@ -250,17 +259,20 @@
       return true;
     }
 
-    var BREATH = 9, start = performance.now(), last = 0, viewer = document.querySelector('.viewer');
+    var start = performance.now(), last = 0, viewer = document.querySelector('.viewer');
     function draw(now) {
       var t = (now - start) / 1000 + 40;        // start mid-drift, not at the field's origin
-      gl.uniform1f(loc.t, still ? 40 : t);
-      gl.uniform1f(loc.breath, still ? 0.5 : 0.5 - 0.5 * Math.cos(2 * Math.PI * t / BREATH));
+      if (still) t = 40;
+      gl.uniform1f(loc.t, t);
+      // kept to one wavelength here, so the graphics card never handles big numbers
+      var c = cloud();
+      gl.uniform2f(loc.phase, (SPEED * t / (c * 1.5)) % 1, (SPEED * 0.8 * t / (c * 0.95)) % 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     function frame(now) {
       if (!ready) return;
       requestAnimationFrame(frame);
-      if (now - last < 66) return;               // 15 frames a second is plenty for a slow breath
+      if (now - last < 31) return;               // 30 frames a second keeps the rolling smooth
       if (viewer && viewer.open) return;         // hidden behind the viewer anyway
       last = now;
       draw(now);
