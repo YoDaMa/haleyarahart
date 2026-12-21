@@ -8,8 +8,8 @@ Live preview: https://yodama.github.io/haleyarahart/
 
 ## The design
 
-The page is laid out like a blueprint sheet: one cobalt field, white line
-work, typed labels. The paintings are the only color on the page, and the
+The page is laid out like a blueprint sheet: white paper, cobalt line
+work, typed labels, over a dark blue halftone. The paintings are the only color on the page, and the
 copy only labels things. It never describes the work.
 
 - **Title block:** a dashed box at the top with the HP mark, a small
@@ -29,7 +29,8 @@ copy only labels things. It never describes the work.
   away on the grid image and swaps in the full-resolution photo when it has
   loaded. Click the painting (or press Z) to look closer at the paint
   surface: the enlarged photo follows the mouse, and on a phone you drag
-  it. Arrow keys or a swipe browse, and Esc steps out of the zoom, then
+  it. Prev / Next (or the arrow keys, or a swipe) browse; the buttons sink
+  in a little when pressed. Esc steps out of the zoom, then
   closes. The Back button closes the viewer too.
 - **Sharing:** every painting and section has its own link.
   - A painting: open it and press **Share**. On a phone this brings up the
@@ -45,7 +46,7 @@ copy only labels things. It never describes the work.
   shooting star streaks past behind the content. Both switch off when a
   visitor has reduced motion turned on.
 - **Halftone:** a printed halftone screen lies under everything: dark
-  1-bit dots on a 9-point grid, sized by slowly drifting clouds. Small dots
+  blue 1-bit dots on a 9-point grid, sized by slowly drifting clouds. Small dots
   are single pixels and crosses; the biggest are stepped circles that just
   touch, forming + shapes. The clouds swell and shrink on a slow breath,
   one every 9 seconds. It's drawn by the graphics card at 15 frames a
@@ -53,7 +54,7 @@ copy only labels things. It never describes the work.
   and is skipped on devices without graphics acceleration (and in print).
   To adjust it, see `the halftone` in `assets/js/main.js`: dot size and
   spacing (`CELL`, `RMAX`), pixel size (`PX`), the breath (`BREATH`) and the
-  ink strength (`A`).
+  ink color and strength (`u_ink`, `A`).
 - **Detail A** is a close-up of one painting at the photo's full
   resolution, with a small key showing where it comes from.
 - **Printing** the page (or saving it as a PDF) gives a plain catalog on
@@ -152,7 +153,7 @@ assets/fonts/              Inter Tight and Courier Prime, with their licenses
 assets/img/works/          the paintings: NN.jpg full size, NN-1000.jpg and NN-640.jpg for the grid
 assets/img/detail-a*.jpg   the close-up in Info
 assets/img/og.jpg          preview picture for shared links
-assets/img/grain.png       the faint print texture on the blue
+assets/img/grain.png       the faint print texture on the paper
 favicon.svg, assets/img/favicon-32.png, assets/img/apple-touch-icon.png
 tools/prepare-painting.py  makes the image files for a new painting
 tools/render-og.js         remakes og.jpg and the icons

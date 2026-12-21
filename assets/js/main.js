@@ -119,7 +119,7 @@
   }
 
   /* ------------------------------------------------------- the halftone */
-  /* A printed halftone screen over the blue: 1-bit dots on a 9px grid,
+  /* A printed halftone screen under the white sheet: dark blue 1-bit dots on a 9px grid,
      their size set by slow drifting clouds. Small dots are single pixels
      and crosses; big ones are stepped circles that just touch, forming +
      shapes at the densest points. The clouds swell and shrink on a slow
@@ -229,9 +229,9 @@
       gl.uniform1f(gl.getUniformLocation(prog, 'u_cell'), CELL);
       gl.uniform1f(gl.getUniformLocation(prog, 'u_rmax'), RMAX);
       loc.cloud = gl.getUniformLocation(prog, 'u_cloud');
-      // deep blue ink, a shade darker than the sheet (premultiplied)
-      var A = 0.26;
-      gl.uniform4f(loc.ink, 0.04 * A, 0.09 * A, 0.27 * A, A);
+      // dark blue ink, a shade deeper than the line work (premultiplied)
+      var A = 0.24;
+      gl.uniform4f(loc.ink, 0.11 * A, 0.24 * A, 0.62 * A, A);
       return true;
     }
 
@@ -401,13 +401,6 @@
   }
 
   // Every way of closing (button, Esc, clicking outside, Back) ends here
-  // The browser's own bars match the viewer's white wall while it's open
-  var themeMeta = document.querySelector('meta[name="theme-color"]');
-  var themeColor = themeMeta && themeMeta.content;
-  new MutationObserver(function () {
-    if (themeMeta) themeMeta.content = viewer.open ? '#ffffff' : themeColor;
-  }).observe(viewer, { attributes: true, attributeFilter: ['open'] });
-
   viewer.addEventListener('close', function () {
     setZoom(false);
     token++;
@@ -547,8 +540,26 @@
   stage.addEventListener('pointerup', lift);
   stage.addEventListener('pointercancel', function () { down = null; viewer.classList.remove('is-dragging'); });
 
+  /* -- buttons sink in when pressed. Holding one down shows it through
+     :active; a quick tap or click is over before that shows, so it also
+     gets a short press of its own, as do the arrow keys on Prev / Next. */
+
+  function press(button) {
+    if (!button) return;
+    clearTimeout(button.pressTimer);
+    button.classList.add('is-pressed');
+    button.pressTimer = setTimeout(function () { button.classList.remove('is-pressed'); }, 140);
+  }
+
+  // Quick clicks count as double and triple clicks, which would select the
+  // button's label: stop that before it starts (the click still goes through).
+  viewer.addEventListener('mousedown', function (e) {
+    if (e.detail > 1 && e.target.closest('.btn')) e.preventDefault();
+  });
+
   viewer.addEventListener('click', function (e) {
     var t = e.target;
+    press(t.closest('.btn'));
     if (t.closest('[data-close]')) { viewer.close(); return; }
     if (t.closest('[data-prev]')) { go(-1); return; }
     if (t.closest('[data-next]')) { go(1); return; }
@@ -570,8 +581,8 @@
     if (!viewer.open || e.altKey || e.metaKey || e.ctrlKey) return;
     var step = 0.1;
     switch (e.key) {
-      case 'ArrowLeft': e.preventDefault(); if (zoomed) setOrigin(origin.x - step, origin.y); else go(-1); break;
-      case 'ArrowRight': e.preventDefault(); if (zoomed) setOrigin(origin.x + step, origin.y); else go(1); break;
+      case 'ArrowLeft': e.preventDefault(); if (zoomed) setOrigin(origin.x - step, origin.y); else { press(viewer.querySelector('[data-prev]')); go(-1); } break;
+      case 'ArrowRight': e.preventDefault(); if (zoomed) setOrigin(origin.x + step, origin.y); else { press(viewer.querySelector('[data-next]')); go(1); } break;
       case 'ArrowUp': if (zoomed) { e.preventDefault(); setOrigin(origin.x, origin.y - step); } break;
       case 'ArrowDown': if (zoomed) { e.preventDefault(); setOrigin(origin.x, origin.y + step); } break;
       case 'z': case 'Z': e.preventDefault(); setZoom(!zoomed); break;
