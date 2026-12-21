@@ -608,7 +608,10 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .viewer__nav { display: flex; gap: 10px; }
 /* Gallery | Simple, as two joined buttons */
 .viewer__views { display: flex; margin-right: 14px; }
-.viewer__views .btn + .btn { margin-left: -1px; }
+.viewer__views .btn + .btn,
+.viewer__frames .btn + .btn { margin-left: -1px; }
+/* No frame | Black | Wood | Gilded: Gallery view only */
+.viewer__frames { display: none; }
 .viewer__bar,
 .viewer__stage { position: relative; z-index: 1; }     /* above the room */
 .viewer__hang { position: relative; }
@@ -651,9 +654,8 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 .btn[aria-pressed="true"].is-pressed { background-color: var(--ink); box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.35); }
 
 /* ------------------------------------------------ Viewer: gallery view */
-/* The painting hangs in a thin black floater frame in a gallery: a white
-   wall under spotlights, a moulded skirting board and an oak floor laid in
-   chevrons. The room is a picture, path-traced from a 3D model (see
+/* The painting hangs framed and matted in a gallery: a white wall under
+   spotlights, a moulded skirting board and an oak floor laid in chevrons. The room is a picture, path-traced from a 3D model (see
    tools/room/), in two framings: room-wide for landscape screens, room-tall
    for portrait ones. It covers the screen from the bottom up, so the floor
    and the skirting board are always the same share of its height, and the
@@ -662,7 +664,8 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 
    --room-h height the room picture is drawn at
    --floor  height of the floor on screen;  --base  of the skirting board
-   --frame  width of the frame's face;  --gap  the dark gap between canvas and frame
+   --frame  width of the frame's face;  --mat  the white mat between canvas and frame
+   --lip    how far the frame stands proud of the mat (sets its shadow on it)
    --hang   bare wall between the frame and the skirting board
    --label  room kept under the painting for the wall label (narrow screens) */
 
@@ -671,10 +674,11 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   --floor: calc(var(--room-h) * 0.25);
   --base: calc(var(--room-h) * 0.0455);
   --frame: clamp(3px, 0.38vmin, 4.5px);
-  --gap: clamp(4px, 0.7vmin, 8px);
+  --mat: clamp(8px, 2vmin, 20px);
+  --lip: 2px;
   --hang: clamp(18px, 5vh, 60px);
   --label: 0px;
-  --edge: calc(2 * (var(--frame) + var(--gap)));
+  --edge: calc(2 * (var(--frame) + var(--mat)));
   background: #e4e0da;
 }
 @media (max-aspect-ratio: 1 / 1) {
@@ -723,26 +727,74 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   width: min(100vw - 2 * var(--gutter) - var(--edge) - 16px,
              (100dvh - 70px - var(--floor) - var(--base) - var(--hang) - var(--label) - var(--edge) - 24px) * var(--ar, 0.8));
 }
-/* A floater frame: a thin black moulding standing a little off the canvas
-   all round, with the dark of its recess showing in the gap. The spotlight
-   is above and in front, so the shadow falls below it on the wall. */
+/* The frame and its mat. The mat is a border of off-white board between
+   canvas and frame, its cut edge showing as a brighter line round the
+   painting. The spotlight is above and in front: the frame's shadow falls
+   below it on the wall, and a little way down the mat from its top edge.
+   Four frames (main.js puts frame-none / -black / -wood / -gilt on the
+   viewer): the first is the thin black one drawn here. */
 .viewer.is-gallery .plate {
-  padding: var(--gap);
+  padding: var(--mat);
   border: var(--frame) solid;
   border-color: #383532 #2b2927 #242220 #2b2927;      /* satin black, under the spotlight */
-  background: #050505;
+  background: linear-gradient(180deg, #f5f3ee, #f1eee8) padding-box;
   box-shadow:
+    inset 0 0 0 0.5px rgb(30 22 14 / 0.45),
+    inset 0 var(--lip) calc(var(--lip) * 1.4) rgb(40 30 20 / 0.2),
     0 0 0 0.5px rgb(20 14 8 / 0.35),
     0 0.35vmin 0.5vmin -0.1vmin rgb(38 28 18 / 0.34),
     0 1.5vmin 1.5vmin -0.55vmin rgb(38 28 18 / 0.36),
     0 3.6vmin 4.2vmin -1.6vmin rgb(38 28 18 / 0.24);
 }
-.viewer.is-gallery .plate::after { inset: var(--gap); }
+.viewer.is-gallery .plate::after { inset: var(--mat); }
 /* Looking closer (zoom) stays inside the canvas, like a magnifying glass */
 .viewer__canvas { display: block; }
 .viewer.is-gallery .viewer__canvas {
+  position: relative;
   overflow: hidden;
-  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.5);
+  /* the mat's bevel: the white core of the board, cut at a slant */
+  box-shadow: 0 0 0 1.5px #fffefb, 0 0 0 2px rgb(80 68 54 / 0.22);
+}
+/* the mat stands a card's thickness off the canvas */
+.viewer.is-gallery .viewer__canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 1.5px 2px rgb(20 14 8 / 0.3), inset 0 0 0 0.5px rgb(20 14 8 / 0.3);
+}
+
+/* No frame: the bare canvas on the wall */
+.viewer.is-gallery.frame-none { --frame: 0px; --mat: 0px; }
+.viewer.is-gallery.frame-none .plate {
+  background: none;
+  box-shadow:
+    0 0.3vmin 0.45vmin -0.1vmin rgb(38 28 18 / 0.36),
+    0 1.2vmin 1.3vmin -0.5vmin rgb(38 28 18 / 0.34),
+    0 3vmin 3.6vmin -1.4vmin rgb(38 28 18 / 0.2);
+}
+.viewer.is-gallery.frame-none .viewer__canvas { box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.4); }
+.viewer.is-gallery.frame-none .viewer__canvas::after { box-shadow: none; }
+
+/* The oak and the gilded frames are pictures, path-traced in the same room
+   under the same lights (tools/room/): a square frame, of which the corners
+   are drawn once and the middle of each side repeated along it. The plain
+   colour stands in until the picture arrives. */
+.viewer.is-gallery.frame-wood { --frame: clamp(10px, 2.3vmin, 23px); --lip: 3px; }
+.viewer.is-gallery.frame-wood .plate {
+  border-color: #8f6a45;
+  border-image: url("../img/frame-wood.webp") 120 / calc(var(--frame) * 2) round;
+}
+.viewer.is-gallery.frame-gilt { --frame: clamp(26px, 5.8vmin, 62px); --mat: clamp(9px, 2.2vmin, 22px); --lip: 5px; }
+.viewer.is-gallery.frame-gilt .plate {
+  border-color: #a98331;
+  border-image: url("../img/frame-gilt.webp") 270 / calc(var(--frame) * 1.5) round;
+  box-shadow:
+    inset 0 0 0 0.5px rgb(30 22 14 / 0.5),
+    inset 0 var(--lip) calc(var(--lip) * 1.4) rgb(40 30 20 / 0.24),
+    0 0.5vmin 0.7vmin -0.1vmin rgb(38 28 18 / 0.36),
+    0 2vmin 2vmin -0.6vmin rgb(38 28 18 / 0.38),
+    0 4.6vmin 5.2vmin -1.8vmin rgb(38 28 18 / 0.26);
 }
 
 /* The wall label: a small card of white board with black type, as beside a
@@ -821,15 +873,28 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   .viewer.is-gallery .viewer__label { --small: 0.4; }
 }
 
-/* Prev / Next and the view switch stand on the floor; the caption's place is
-   taken by the wall label (it stays for screen readers) */
+/* A phone held sideways has little wall to hang on: slimmer frames and mat,
+   so the painting keeps most of it */
+@media (max-height: 500px) {
+  .viewer.is-gallery { --mat: 5px; }
+  .viewer.is-gallery.frame-none { --mat: 0px; }
+  .viewer.is-gallery.frame-wood { --frame: 7px; }
+  .viewer.is-gallery.frame-gilt { --frame: 15px; --mat: 5px; --lip: 2px; }
+}
+
+/* Prev / Next, the view switch and the choice of frame stand on the floor;
+   the caption's place is taken by the wall label (it stays for screen
+   readers) */
 .viewer.is-gallery .viewer__bar--bottom {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  row-gap: 10px;
 }
+.viewer.is-gallery .viewer__frames { display: flex; margin-right: auto; }
 .viewer.is-gallery .viewer__caption {
   position: absolute;
   width: 1px;
@@ -975,6 +1040,10 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   .viewer__nav { justify-content: space-between; }
   /* Prev | Gallery Simple | Next, with Prev and Next at the screen's edges */
   .viewer__views { order: 2; margin-right: 0; }
+  /* the frames in a row of their own above, the full width of the screen */
+  .viewer.is-gallery .viewer__bar--bottom { flex-wrap: nowrap; gap: 10px; }
+  .viewer.is-gallery .viewer__frames { margin-right: 0; }
+  .viewer__frames .btn { flex: 1 1 auto; text-align: center; }
   .viewer__nav [data-prev] { order: 1; }
   .viewer__nav [data-next] { order: 3; }
   .viewer__img {

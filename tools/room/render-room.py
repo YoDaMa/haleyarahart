@@ -28,16 +28,10 @@ import bpy
 import bmesh
 from mathutils import Vector
 
-ap = argparse.ArgumentParser()
-ap.add_argument('layout', choices=['wide', 'tall'])
-ap.add_argument('out')
-ap.add_argument('--samples', type=int, default=256)
-ap.add_argument('--scale', type=float, default=1.0, help='fraction of full size, for previews')
-ap.add_argument('--tex', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'textures'))
-ap.add_argument('--save-blend', default=None)
-ap.add_argument('--exposure', type=float, default=-1.95)
-ap.add_argument('--plan', action='store_true', help='look straight down at the floor instead, to check the parquet')
-args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else None)
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEX = os.path.join(HERE, 'textures')        # where the wood photos are (see fetch-textures.sh)
+EXPOSURE = -1.95
+scene = None
 
 # ---------------------------------------------------------------- the room
 # metres; the gallery wall is the plane y = 0, the room runs back to y = -DEPTH
@@ -54,9 +48,19 @@ LAYOUTS = {
 }
 EYE, STAND = 1.25, 3.7  # camera height, and its distance from the wall
 
-random.seed(4)
-bpy.ops.wm.read_factory_settings(use_empty=True)
-scene = bpy.context.scene
+
+
+def start():
+    """An empty scene. render-frame.py builds the same room to light the frames."""
+    global scene
+    random.seed(4)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    return scene
+
+
+def build():
+    floor(); shell(); skirting(); lights()
 
 
 def obj_from_bmesh(name, bm, smooth=False):
@@ -114,12 +118,12 @@ def oak():
     floor()), in its own tone, with rounded edges."""
     m, nt, b = principled('oak')
     attr = nt.nodes.new('ShaderNodeAttribute'); attr.attribute_name = 'tone'; attr.attribute_type = 'GEOMETRY'
-    have = all(os.path.exists(os.path.join(args.tex, WOOD[k])) for k in ('colour', 'rough', 'normal'))
+    have = all(os.path.exists(os.path.join(TEX, WOOD[k])) for k in ('colour', 'rough', 'normal'))
     uv = nt.nodes.new('ShaderNodeUVMap')
     if have:
         def img(key, data=False):
             n = nt.nodes.new('ShaderNodeTexImage')
-            n.image = bpy.data.images.load(os.path.join(args.tex, WOOD[key]))
+            n.image = bpy.data.images.load(os.path.join(TEX, WOOD[key]))
             if data:
                 n.image.colorspace_settings.name = 'Non-Color'
             nt.links.new(uv.outputs['UV'], n.inputs['Vector'])
@@ -312,7 +316,7 @@ def lights():
     scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 1.0
 
 
-def camera(layout):
+def camera(layout, scale=1.0):
     L = LAYOUTS[layout]
     px, py = L['px']
     frame_h = L['frame_h']
@@ -329,42 +333,64 @@ def camera(layout):
     ob.location = (0, -STAND, EYE); ob.rotation_euler = (math.radians(90), 0, 0)
     scene.collection.objects.link(ob); scene.camera = ob
     scene.render.resolution_x, scene.render.resolution_y = px, py
-    scene.render.resolution_percentage = round(100 * args.scale)
+    scene.render.resolution_percentage = round(100 * scale)
     print(f'[{layout}] floor meets wall at {L["floor"]:.4f} of the height from the bottom; '
           f'skirting board {SKIRT / frame_h:.4f} of the height; picture {px}x{py}, {px / py:.4f}:1')
 
 
-floor(); shell(); skirting(); lights(); camera(args.layout)
-if args.plan:
-    cam = bpy.data.cameras.new('plan'); cam.type = 'ORTHO'; cam.ortho_scale = 2.4
-    ob = bpy.data.objects.new('plan', cam); ob.location = (0, -1.3, 2.5)
-    scene.collection.objects.link(ob); scene.camera = ob
-    scene.render.resolution_x = scene.render.resolution_y = 1200; scene.render.resolution_percentage = 100
+def cycles(samples, exposure=EXPOSURE):
+    """How every picture of this room is traced and developed, so the frames
+    match the wall they are laid on."""
+    scene.render.engine = 'CYCLES'
+    c = scene.cycles
+    c.samples = samples
+    c.use_adaptive_sampling = True; c.adaptive_threshold = 0.02
+    c.max_bounces = 10; c.diffuse_bounces = 6; c.glossy_bounces = 4
+    c.caustics_reflective = False; c.caustics_refractive = False
+    c.sample_clamp_indirect = 8
+    c.use_denoising = True
+    try:
+        c.denoiser = 'OPENIMAGEDENOISE'
+    except Exception as e:
+        print('no OIDN:', e)
+    scene.render.threads_mode = 'AUTO'
+    scene.view_settings.view_transform = 'AgX'
+    try:
+        scene.view_settings.look = 'AgX - Medium High Contrast'
+    except Exception:
+        pass
+    scene.view_settings.exposure = exposure
+    scene.render.image_settings.file_format = 'PNG'
+    scene.render.image_settings.color_depth = '16'
 
-scene.render.engine = 'CYCLES'
-c = scene.cycles
-c.samples = args.samples
-c.use_adaptive_sampling = True; c.adaptive_threshold = 0.02
-c.max_bounces = 10; c.diffuse_bounces = 6; c.glossy_bounces = 4
-c.caustics_reflective = False; c.caustics_refractive = False
-c.sample_clamp_indirect = 8
-c.use_denoising = True
-try:
-    c.denoiser = 'OPENIMAGEDENOISE'
-except Exception as e:
-    print('no OIDN:', e)
-scene.render.threads_mode = 'AUTO'
-scene.view_settings.view_transform = 'AgX'
-try:
-    scene.view_settings.look = 'AgX - Medium High Contrast'
-except Exception:
-    pass
-scene.view_settings.exposure = args.exposure
-scene.render.image_settings.file_format = 'PNG'
-scene.render.image_settings.color_mode = 'RGB'
-scene.render.image_settings.color_depth = '16'
-scene.render.filepath = os.path.abspath(args.out)
-if args.save_blend:
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.save_blend))
-bpy.ops.render.render(write_still=True)
-print('wrote', args.out)
+
+def main():
+    global TEX
+    ap = argparse.ArgumentParser()
+    ap.add_argument('layout', choices=['wide', 'tall'])
+    ap.add_argument('out')
+    ap.add_argument('--samples', type=int, default=256)
+    ap.add_argument('--scale', type=float, default=1.0, help='fraction of full size, for previews')
+    ap.add_argument('--tex', default=TEX)
+    ap.add_argument('--save-blend', default=None)
+    ap.add_argument('--exposure', type=float, default=EXPOSURE)
+    ap.add_argument('--plan', action='store_true', help='look straight down at the floor instead, to check the parquet')
+    args = ap.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else None)
+    TEX = args.tex
+    start(); build(); camera(args.layout, args.scale)
+    if args.plan:
+        cam = bpy.data.cameras.new('plan'); cam.type = 'ORTHO'; cam.ortho_scale = 2.4
+        ob = bpy.data.objects.new('plan', cam); ob.location = (0, -1.3, 2.5)
+        scene.collection.objects.link(ob); scene.camera = ob
+        scene.render.resolution_x = scene.render.resolution_y = 1200; scene.render.resolution_percentage = 100
+    cycles(args.samples, args.exposure)
+    scene.render.image_settings.color_mode = 'RGB'
+    scene.render.filepath = os.path.abspath(args.out)
+    if args.save_blend:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.save_blend))
+    bpy.ops.render.render(write_still=True)
+    print('wrote', args.out)
+
+
+if __name__ == '__main__':
+    main()

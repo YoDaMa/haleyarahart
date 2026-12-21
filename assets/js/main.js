@@ -572,6 +572,38 @@
   }
   setView(view, false);
 
+  /* -- what the painting hangs in, in Gallery view: nothing, a thin black
+     frame, an oak one or an old gilded one. Remembered like the view. */
+
+  var FRAME_KEY = 'viewer-frame', FRAMES = ['none', 'black', 'wood', 'gilt'], frame = 'black';
+  try { if (FRAMES.indexOf(localStorage.getItem(FRAME_KEY)) >= 0) frame = localStorage.getItem(FRAME_KEY); } catch (err) { /* storage off */ }
+
+  function setFrame(next, byVisitor) {
+    frame = FRAMES.indexOf(next) >= 0 ? next : 'black';
+    setZoom(false);                          // the picture changes size between frames
+    setLabel(false);
+    FRAMES.forEach(function (name) { viewer.classList.toggle('frame-' + name, name === frame); });
+    each('.viewer [data-frame]', function (button) {
+      button.setAttribute('aria-pressed', button.getAttribute('data-frame') === frame ? 'true' : 'false');
+    });
+    if (!byVisitor) return;
+    try { localStorage.setItem(FRAME_KEY, frame); } catch (err) { /* storage off */ }
+  }
+  setFrame(frame, false);
+
+  // The wood and gilded frames are pictures: have them ready by the time one
+  // is chosen, once the visitor reaches for the frame buttons.
+  var frames = viewer.querySelector('.viewer__frames');
+  if (frames) {
+    var fetchFrames = function () {
+      ['wood', 'gilt'].forEach(function (name) { new Image().src = 'assets/img/frame-' + name + '.webp'; });
+      frames.removeEventListener('pointerenter', fetchFrames);
+      frames.removeEventListener('focusin', fetchFrames);
+    };
+    frames.addEventListener('pointerenter', fetchFrames);
+    frames.addEventListener('focusin', fetchFrames);
+  }
+
   // The room is a large picture: fetch it once the page has settled, so it is
   // there by the time a painting is opened, and fade it in when it arrives.
   var room = viewer.querySelector('[data-room]');
@@ -649,6 +681,8 @@
     if (t.closest('[data-share]')) { share(); return; }
     var viewButton = t.closest('[data-view]');
     if (viewButton) { setView(viewButton.getAttribute('data-view'), true); return; }
+    var frameButton = t.closest('[data-frame]');
+    if (frameButton) { setFrame(frameButton.getAttribute('data-frame'), true); return; }
     if (moved) return;                      // that was a drag or a swipe, not a click
     if (t === img) {
       if (zoomed) { setZoom(false); return; }
@@ -671,6 +705,12 @@
       case 'ArrowDown': if (zoomed) { e.preventDefault(); setOrigin(origin.x, origin.y + step); } break;
       case 'z': case 'Z': e.preventDefault(); setZoom(!zoomed); break;
       case 'g': case 'G': e.preventDefault(); setView(view === 'gallery' ? 'simple' : 'gallery', true); break;
+      case 'f': case 'F':
+        if (view !== 'gallery') break;
+        e.preventDefault();
+        setFrame(FRAMES[(FRAMES.indexOf(frame) + 1) % FRAMES.length], true);
+        press(viewer.querySelector('[data-frame="' + frame + '"]'));
+        break;
     }
   });
 

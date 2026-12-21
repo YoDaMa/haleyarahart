@@ -34,18 +34,26 @@ copy only labels things. It never describes the work.
   in a little when pressed. Esc steps out of the zoom, then
   closes. The Back button closes the viewer too.
 - **Gallery and Simple views:** the viewer opens in **Gallery** view: the
-  painting hangs in a thin black floater frame (a narrow dark gap between
-  canvas and frame) on a white gallery wall, under spotlights, above a
-  moulded skirting board and an oak chevron floor. A small wall label in
-  black type sits by the painting, as in a gallery; it grows to reading size
-  when hovered, clicked or tapped. **Simple** shows the painting as large
-  as the screen allows on plain white. The switch is at the bottom right
-  (or press G), and a visitor's choice is remembered on their device.
-  The room is a picture, path-traced from a 3D model with a photo-scanned
-  oak texture: `assets/img/room-wide.*` for landscape screens and
-  `room-tall.*` for portrait ones. How it is made, and how to render it
-  again, is in [`tools/room/README.md`](tools/room/README.md). The frame,
-  the painting's shadow and the label are CSS, laid over that picture.
+  painting hangs framed, behind a narrow white mat, on a white gallery wall,
+  under spotlights, above a moulded skirting board and an oak chevron floor.
+  A small wall label in black type sits by the painting, as in a gallery; it
+  grows to reading size when hovered, clicked or tapped. **Simple** shows
+  the painting as large as the screen allows on plain white. The switch is
+  at the bottom right (or press G), and a visitor's choice is remembered on
+  their device.
+- **Frames:** in Gallery view the buttons at the bottom left (or the F key)
+  change what the painting hangs in: **No frame** (the bare canvas),
+  **Black** (a thin black frame, the default), **Wood** (oak) or **Gilded**
+  (an old gold frame with scrolling leaves). The choice is remembered too.
+  To change which one visitors see first, change `frame = 'black'` in
+  `assets/js/main.js` and the `frame-black` class on the `<dialog>` in
+  `index.html`.
+- The room, the oak frame and the gilded frame are pictures, path-traced
+  from 3D models: `assets/img/room-wide.*` for landscape screens,
+  `room-tall.*` for portrait ones, `frame-wood.webp` and `frame-gilt.webp`.
+  How they are made, and how to render them again, is in
+  [`tools/room/README.md`](tools/room/README.md). The black frame, the mat,
+  the shadows and the label are CSS, laid over the picture of the room.
 - **Sharing:** every painting and section has its own link.
   - A painting: open it and press **Share**. On a phone this brings up the
     share sheet; on a computer it copies the link, e.g.
@@ -182,8 +190,9 @@ assets/img/detail-a*.jpg   the close-up in Info
 assets/img/og.jpg          preview picture for shared links
 assets/img/grain.png       the faint print texture on the paper
 assets/img/room-*.webp/jpg the room behind the viewer's Gallery view (wide and tall)
+assets/img/frame-*.webp    the oak and gilded frames of the Gallery view
 favicon.svg, assets/img/favicon-32.png, assets/img/apple-touch-icon.png
 tools/prepare-painting.py  makes the image files for a new painting
-tools/room/                the 3D room and the scripts that render it
+tools/room/                the 3D room and frames, and the scripts that render them
 tools/render-og.js         remakes og.jpg and the icons
 ```
