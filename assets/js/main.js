@@ -536,6 +536,10 @@
 
   function setZoom(on, x, y) {
     if (on && !zoomed) {
+      // on the gallery wall the painting hangs at its real, small size; a close
+      // look steps off the wall and uses the whole screen, as the Simple view does
+      viewer.classList.remove('is-gallery');
+      setLabel(false);
       fit = img.getBoundingClientRect();        // the picture's size before zooming
       var natural = img.naturalWidth > 2 ? img.naturalWidth : fit.width * 2;
       z = Math.max(2, Math.min(4, natural / fit.width));
@@ -544,6 +548,7 @@
     }
     zoomed = !!on;
     viewer.classList.toggle('is-zoomed', zoomed);
+    if (!zoomed) viewer.classList.toggle('is-gallery', view === 'gallery');   // back on the wall
     if (zoomButton) zoomButton.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
   }
 
