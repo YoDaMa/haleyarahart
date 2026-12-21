@@ -140,7 +140,7 @@
            scrolls (0 = pinned to the screen, 1 = scrolls with the page) */
 
   (function halftone() {
-    var PX = 1, CELL = 9, RMAX = 4.4, SPEED = 70, BREATH = 9, DEPTH = 0.5;
+    var PX = 1, CELL = 9, RMAX = 4.4, SPEED = 50, BREATH = 11.5, DEPTH = 0.5;
     function cloud() { return Math.max(170, Math.min(340, document.documentElement.clientWidth * 0.24)); }
     var layer = document.createElement('div');
     layer.className = 'halftone';
@@ -198,9 +198,9 @@
       '  float t = u_t;',
       // three layers of cloud, carried across the page; the finer ones
       // travel faster, so the shapes roll and change as they go
-      '  float n = 0.55 * noise(vec3(q - u_drift, t * 0.018))',
-      '          + 0.30 * noise(vec3((q - u_drift * 1.25) * 2.1 + 17.0, t * 0.030))',
-      '          + 0.15 * noise(vec3((q - u_drift * 1.5) * 4.3 + 41.0, t * 0.045));',
+      '  float n = 0.55 * noise(vec3(q - u_drift, t * 0.0135))',
+      '          + 0.30 * noise(vec3((q - u_drift * 1.25) * 2.1 + 17.0, t * 0.0225))',
+      '          + 0.15 * noise(vec3((q - u_drift * 1.5) * 4.3 + 41.0, t * 0.034));',
       '  float lo = 0.53 - 0.08 * u_breath;',          // breathing in: the clouds spread
       '  float cov = smoothstep(lo, lo + 0.36, n);',
       '  cov *= 0.75 + 0.5 * hash(vec3(cell, 3.0));',  // grain: no two dots quite alike
