@@ -4,7 +4,8 @@ Portfolio site for the painter Haley Arah Pannell. It's a plain static site: one
 HTML page, one stylesheet and a small script. There's no build step, and
 nothing to install to run it.
 
-Live preview: https://yodama.github.io/haleyarahart/
+Live: https://haleyarah.art/ (also on GitHub Pages at
+https://yodama.github.io/haleyarahart/)
 
 ## The design
 
@@ -35,7 +36,7 @@ copy only labels things. It never describes the work.
 - **Sharing:** every painting and section has its own link.
   - A painting: open it and press **Share**. On a phone this brings up the
     share sheet; on a computer it copies the link, e.g.
-    `https://yodama.github.io/haleyarahart/#untitled-iv`, which opens the
+    `https://haleyarah.art/#untitled-iv`, which opens the
     site with that painting in the viewer.
   - A section: `…/haleyarahart/#work`, `#info` or `#contact` opens the
     page at that section. On a computer, right-click Work, Info or Contact
@@ -150,8 +151,7 @@ instead, go to **Settings → Pages**, pick that branch, and choose
 `/ (root)`. `404.html` works on both: it uses `/haleyarahart/` as its base
 on github.io and `/` everywhere else.
 
-**Moving to your own domain** (e.g. haleypannell.com): update the site's
-address in the `<head>` of `index.html` (the `canonical` link, `og:url`,
+**Moving to another domain**: update the site's address in the `<head>` of `index.html` (the `canonical` link, `og:url`,
 `og:image` and the `url` and `image` lines in the structured data).
 
 ## Files
