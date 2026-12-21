@@ -45,7 +45,7 @@
 
   <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/courier-prime.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261221i">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261221j">
   <script>
     document.documentElement.classList.add('js');
     // Start at the top: no jumping back to where a reload left off, and menu
@@ -76,7 +76,7 @@
       window.addEventListener('load', function () { toSection(); setTimeout(toSection, 0); });
     }
   </script>
-  <script defer src="assets/js/main.js?v=20261221i"></script>
+  <script defer src="assets/js/main.js?v=20261221j"></script>
 </head>
 <body>
   <a class="skip" href="#work">Skip to the work</a>
@@ -339,12 +339,16 @@
 
   <!-- Full-screen view of one painting (opened by assets/js/main.js) -->
   <dialog class="viewer is-gallery" aria-label="Painting viewer">
-    <!-- Gallery view: a panelled white wall, a skirting board and a wooden
-         floor behind the painting. Decoration only; Simple view hides it. -->
+    <!-- Gallery view: the room behind the painting, a path-traced picture
+         (tools/room/). Decoration only; Simple view hides it. It is fetched
+         once the page has settled (main.js), not with the first load. -->
     <div class="room" aria-hidden="true">
-      <div class="room__wall"><i></i><i></i><i></i></div>
-      <div class="room__floor"><i></i></div>
-      <div class="room__base"></div>
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" type="image/webp" srcset="assets/img/room-tall.webp" width="1440" height="1800">
+        <source media="(max-aspect-ratio: 1/1)" srcset="assets/img/room-tall.jpg" width="1440" height="1800">
+        <source type="image/webp" srcset="assets/img/room-wide.webp">
+        <img class="room__img" src="assets/img/room-wide.jpg" alt="" width="3840" height="1440" loading="lazy" decoding="async" data-room>
+      </picture>
     </div>
     <div class="viewer__bar">
       <p class="viewer__count"><span data-count></span><span class="viewer__status" aria-hidden="true">Loading</span><span class="viewer__toast" role="status" data-toast></span></p>
@@ -356,7 +360,7 @@
     </div>
     <div class="viewer__stage" data-stage>
       <div class="viewer__hang">
-        <span class="plate"><img class="viewer__img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" data-img></span>
+        <span class="plate"><span class="viewer__canvas"><img class="viewer__img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" data-img></span></span>
         <!-- The wall label in Gallery view: small, and larger on hover or click.
              The caption below says the same for screen readers. -->
         <button class="viewer__label" type="button" data-label aria-pressed="false" aria-label="Enlarge the wall label"><span class="viewer__label-artist">Haley Arah Pannell</span><span class="viewer__label-title" data-label-title></span><span data-label-meta></span></button>

@@ -34,16 +34,18 @@ copy only labels things. It never describes the work.
   in a little when pressed. Esc steps out of the zoom, then
   closes. The Back button closes the viewer too.
 - **Gallery and Simple views:** the viewer opens in **Gallery** view: the
-  painting hangs in a slim dark frame in a Parisian room, on a panelled
-  white wall above a moulded skirting board and an oak floor laid in
-  chevrons, with afternoon sun across the boards. A small wall label in
-  black type sits by the painting, as in a museum; it grows to reading size
+  painting hangs in a thin black floater frame (a narrow dark gap between
+  canvas and frame) on a white gallery wall, under spotlights, above a
+  moulded skirting board and an oak chevron floor. A small wall label in
+  black type sits by the painting, as in a gallery; it grows to reading size
   when hovered, clicked or tapped. **Simple** shows the painting as large
   as the screen allows on plain white. The switch is at the bottom right
-  (or press G), and a visitor's choice is remembered on their device. The
-  room is all CSS (`.room` in `style.css`) apart from the parquet, one
-  repeating tile, `assets/img/floor.jpg`, drawn by `tools/make-floor.py`.
-  The panelling shows on wide screens only.
+  (or press G), and a visitor's choice is remembered on their device.
+  The room is a picture, path-traced from a 3D model with a photo-scanned
+  oak texture: `assets/img/room-wide.*` for landscape screens and
+  `room-tall.*` for portrait ones. How it is made, and how to render it
+  again, is in [`tools/room/README.md`](tools/room/README.md). The frame,
+  the painting's shadow and the label are CSS, laid over that picture.
 - **Sharing:** every painting and section has its own link.
   - A painting: open it and press **Share**. On a phone this brings up the
     share sheet; on a computer it copies the link, e.g.
@@ -179,9 +181,9 @@ assets/img/works/          the paintings: NN.jpg full size, NN-1000.jpg and NN-6
 assets/img/detail-a*.jpg   the close-up in Info
 assets/img/og.jpg          preview picture for shared links
 assets/img/grain.png       the faint print texture on the paper
-assets/img/floor.jpg       the parquet tile for the viewer's Gallery view
+assets/img/room-*.webp/jpg the room behind the viewer's Gallery view (wide and tall)
 favicon.svg, assets/img/favicon-32.png, assets/img/apple-touch-icon.png
 tools/prepare-painting.py  makes the image files for a new painting
-tools/make-floor.py        redraws floor.jpg (needs numpy and Pillow)
+tools/room/                the 3D room and the scripts that render it
 tools/render-og.js         remakes og.jpg and the icons
 ```

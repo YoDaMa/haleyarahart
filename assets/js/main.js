@@ -567,9 +567,21 @@
     });
     if (!byVisitor) return;
     try { localStorage.setItem(VIEW_KEY, view); } catch (err) { /* storage off */ }
+    if (view === 'gallery' && viewer.querySelector('[data-room]')) viewer.querySelector('[data-room]').loading = 'eager';
     if (!still && stage.animate) stage.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
   }
   setView(view, false);
+
+  // The room is a large picture: fetch it once the page has settled, so it is
+  // there by the time a painting is opened, and fade it in when it arrives.
+  var room = viewer.querySelector('[data-room]');
+  if (room) {
+    var roomReady = function () { room.classList.add('is-ready'); };
+    if (room.complete && room.naturalWidth) roomReady(); else room.addEventListener('load', roomReady);
+    var fetchRoom = function () { if (view === 'gallery') room.loading = 'eager'; };
+    if (document.readyState === 'complete') setTimeout(fetchRoom, 600);
+    else window.addEventListener('load', function () { setTimeout(fetchRoom, 600); }, { once: true });
+  }
 
   var down = null, moved = false;
   stage.addEventListener('pointerdown', function (e) {
