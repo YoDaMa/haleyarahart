@@ -88,7 +88,7 @@ Everything a visitor reads is in **`index.html`**.
 
 | What | Where |
 | --- | --- |
-| Painting titles and details | each `<li class="piece">`. **The titles (Untitled I–X) are placeholders.** Each work's details read "Mixed media on canvas"; add size and year if you like, e.g. `Mixed media on canvas, 24 × 30 in, 2025`. |
+| Painting titles and details | each `<li class="piece">`. **The titles (Untitled I–X) are placeholders.** Each work's details read "Mixed media on canvas", with its size where known (`Mixed media on canvas, 12 × 36 in`, width × height); add the year if you like, e.g. `Mixed media on canvas, 24 × 30 in, 2025`. In the viewer's wall label each comma starts a new line. |
 | About text | `.info__text`, and the rows of the `.spec` table (practice, medium, location, contact). A CV row example is in a comment. |
 | Email, Instagram | the Info table and the Contact section (both places). |
 | Taglines | the first row above the name (`row--tags`). |

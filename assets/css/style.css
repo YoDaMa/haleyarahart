@@ -871,6 +871,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 }
 .viewer__label-artist { font-weight: 600; }
 .viewer__label-title { font-style: italic; }
+.viewer__label [data-label-meta] span { display: block; }
 .viewer.is-gallery .viewer__label.is-open,
 .viewer.is-gallery .viewer__label:focus-visible {
   transform: none;

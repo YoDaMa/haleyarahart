@@ -382,7 +382,15 @@
     title.textContent = work.title;
     meta.textContent = work.meta;
     if (labelTitle) labelTitle.textContent = work.title;     // the wall label in Gallery view
-    if (labelMeta) labelMeta.textContent = work.meta;
+    if (labelMeta) {
+      // medium and size on lines of their own, as on a museum label
+      labelMeta.textContent = '';
+      work.meta.split(/,\s*/).forEach(function (part) {
+        var line = document.createElement('span');
+        line.textContent = part;
+        labelMeta.appendChild(line);
+      });
+    }
     count.textContent = 'Fig. ' + pad(index + 1) + ' / ' + pad(works.length);
     img.alt = work.alt;
     document.title = work.title + ' — ' + artist;
