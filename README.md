@@ -47,17 +47,19 @@ copy only labels things. It never describes the work.
   `assets/js/main.js` sets the gap). Both switch off when a
   visitor has reduced motion turned on.
 - **Halftone:** a printed halftone screen lies under everything: dark
-  blue 1-bit dots on a 9-point grid. Their size follows waves rolling
-  across the page from the upper left: on a crest the dots grow into
-  stepped circles that just touch, in a trough they vanish. Drifting
-  clouds bend the crests so they never look ruled. As the page scrolls,
-  the halftone moves up at half its speed (parallax). It's drawn by the
-  graphics card at 30 frames a second, pauses while the viewer is open,
-  holds still with reduced motion, and is skipped on devices without
-  graphics acceleration (and in print). To adjust it, see `the halftone`
-  in `assets/js/main.js`: dot size and spacing (`CELL`, `RMAX`), pixel
-  size (`PX`), wave speed (`SPEED`), parallax (`DEPTH`), wavelength (`L1`, `L2`, from `CLOUD`)
-  and the ink color and strength (`u_ink`, `A`).
+  blue 1-bit dots on a 9-point grid, sized by clouds of random shape. Small
+  dots are single pixels and crosses; the biggest are stepped circles that
+  just touch, forming + shapes. The clouds swell and shrink on a slow
+  breath, one every 9 seconds, while they travel across the page from the
+  upper left; their finer detail travels a little faster, so they roll and
+  change as they go. As the page scrolls, the halftone moves up at half
+  its speed (parallax). It's drawn by the graphics card at 30 frames a
+  second, pauses while the viewer is open, holds still with reduced
+  motion, and is skipped on devices without graphics acceleration (and in
+  print). To adjust it, see `the halftone` in `assets/js/main.js`: dot size
+  and spacing (`CELL`, `RMAX`), pixel size (`PX`), cloud size (`CLOUD`),
+  travel speed (`SPEED`), the breath (`BREATH`), parallax (`DEPTH`) and the
+  ink color and strength (`u_ink`, `A`).
 - **Detail A** is a close-up of one painting at the photo's full
   resolution, with a small key showing where it comes from.
 - **Printing** the page (or saving it as a PDF) gives a plain catalog on
@@ -135,14 +137,22 @@ Then open http://localhost:8000.
 
 ## Publish
 
-GitHub Pages serves the `gh-pages` branch. To publish from your working
-branch instead, go to **Settings → Pages**, pick that branch, and choose
-`/ (root)`.
+**Cloudflare Workers** deploys the site from `main`: every merge to `main`
+goes live, and other branches get a preview address. `wrangler.jsonc` tells
+Cloudflare to serve this folder as a static site, with `404.html` for
+missing addresses; `.assetsignore` keeps files that aren't part of the site
+(this README, `tools/`, the config) from being published. The Worker's name
+in the Cloudflare dashboard must match `name` in `wrangler.jsonc`. To try it
+the way Cloudflare serves it: `npx wrangler dev`.
+
+**GitHub Pages** serves the `gh-pages` branch. To publish from `main`
+instead, go to **Settings → Pages**, pick that branch, and choose
+`/ (root)`. `404.html` works on both: it uses `/haleyarahart/` as its base
+on github.io and `/` everywhere else.
 
 **Moving to your own domain** (e.g. haleypannell.com): update the site's
 address in the `<head>` of `index.html` (the `canonical` link, `og:url`,
-`og:image` and the `url` and `image` lines in the structured data), and
-change `<base href="/haleyarahart/">` in `404.html` to `<base href="/">`.
+`og:image` and the `url` and `image` lines in the structured data).
 
 ## Files
 

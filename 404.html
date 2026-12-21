@@ -7,13 +7,14 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light">
-  <!-- GitHub Pages serves this page for any missing address, at any depth,
-       so links point to the site root rather than relative paths. -->
-  <base href="/haleyarahart/">
+  <!-- Served for any missing address, at any depth, so links point to the
+       site root rather than relative paths. On GitHub Pages the site lives
+       under /haleyarahart/; on Cloudflare it is at the root. -->
+  <script>document.write('<base href="' + (/\.github\.io$/.test(location.hostname) ? '/haleyarahart/' : '/') + '">');</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/courier-prime.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/style.css?v=20261221c">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261221d">
   <style>
     .lost { padding-top: clamp(28px, 4.5vh, 52px); }
     .lost .hero__name { font-size: calc(100cqw / 5.5538); }

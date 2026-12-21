@@ -1,0 +1,12 @@
+# Files in this repo that are not part of the website (same format as .gitignore).
+# Cloudflare doesn't upload these.
+.git
+.github
+.gitignore
+.nojekyll
+.assetsignore
+wrangler.jsonc
+README.md
+tools
+node_modules
+.wrangler

@@ -1,0 +1,12 @@
+// Cloudflare Workers: serves this folder as a static site.
+// "name" must match the Worker's name in the Cloudflare dashboard.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "haleyarahart",
+  "compatibility_date": "2026-12-21",
+  "assets": {
+    "directory": "./",
+    // a missing address gets 404.html, with a real 404 status
+    "not_found_handling": "404-page"
+  }
+}
