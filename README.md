@@ -1,6 +1,6 @@
-# Haley Pannell — Paintings
+# Haley Arah Pannell — Paintings
 
-Portfolio site for the painter Haley Pannell. It's a plain static site: one
+Portfolio site for the painter Haley Arah Pannell. It's a plain static site: one
 HTML page, one stylesheet and a small script. There's no build step, and
 nothing to install to run it.
 
