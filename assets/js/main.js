@@ -137,10 +137,20 @@
      SPEED how fast the clouds travel, in screen points a second
      BREATH seconds for one swell and shrink of the clouds
      DEPTH parallax: how far the screen moves for each point the page
-           scrolls (0 = pinned to the screen, 1 = scrolls with the page) */
+           scrolls (0 = pinned to the screen, 1 = scrolls with the page)
+
+     The dots shrink away to nothing around small text, so it always sits on
+     clean paper. The big type (the name, the email address) is left alone:
+     it is heavy enough to read over the dots.
+     QUIET what to keep clear: each match is one zone, fitted to its text
+     PAD   clean paper around the text, in screen points
+     FADE  distance over which the dots grow back to full size
+     ZONES most zones on screen at once */
 
   (function halftone() {
     var PX = 1, CELL = 9, RMAX = 4.4, SPEED = 50, BREATH = 11.5, DEPTH = 0.5;
+    var QUIET = '.tb, .row > :not(i), .hero__note, .piece__caption, .detail__caption, .info__text, .spec, .contact__more, .foot > *';
+    var PAD = 8, FADE = 36, ZONES = 24;
     function cloud() { return Math.max(170, Math.min(340, document.documentElement.clientWidth * 0.24)); }
     var layer = document.createElement('div');
     layer.className = 'halftone';
@@ -177,6 +187,10 @@
       'uniform float u_cell;',    // dot pitch, bitmap pixels
       'uniform float u_rmax;',    // largest dot radius, bitmap pixels
       'uniform float u_cloud;',   // cloud size, bitmap pixels
+      'uniform vec4 u_zone[' + ZONES + '];',  // text to keep clear: center, half size
+      'uniform float u_zones;',  // how many of them are in use
+      'uniform float u_pad;',    // clean paper around the text, bitmap pixels
+      'uniform float u_fade;',   // distance over which the dots grow back
       'float hash(vec3 p) {',
       '  p = fract(p * 0.1031);',
       '  p += dot(p, p.zyx + 31.32);',
@@ -205,6 +219,14 @@
       '  float cov = smoothstep(lo, lo + 0.36, n);',
       '  cov *= 0.75 + 0.5 * hash(vec3(cell, 3.0));',  // grain: no two dots quite alike
       '  float r = sqrt(clamp(cov, 0.0, 1.0)) * u_rmax;',
+      // near text the dots shrink away, whole dots at a time
+      '  vec2 at = center - vec2(0.0, u_scroll);',
+      '  float gap = 1e4;',
+      '  for (int i = 0; i < ' + ZONES + '; i++) {',
+      '    if (float(i) >= u_zones) break;',
+      '    gap = min(gap, length(max(abs(at - u_zone[i].xy) - u_zone[i].zw, 0.0)));',
+      '  }',
+      '  r *= smoothstep(u_pad, u_pad + u_fade, gap);',
       // hard-edged pixels, like a 1-bit bitmap; tiny dots vanish instead of
       // leaving a faint grid behind
       '  float a = step(0.5, r) * step(length(px - center), r);',
@@ -238,6 +260,10 @@
       gl.uniform1f(gl.getUniformLocation(prog, 'u_cell'), CELL);
       gl.uniform1f(gl.getUniformLocation(prog, 'u_rmax'), RMAX);
       loc.cloud = gl.getUniformLocation(prog, 'u_cloud');
+      loc.zone = gl.getUniformLocation(prog, 'u_zone[0]');
+      loc.zones = gl.getUniformLocation(prog, 'u_zones');
+      gl.uniform1f(gl.getUniformLocation(prog, 'u_pad'), PAD / PX);
+      gl.uniform1f(gl.getUniformLocation(prog, 'u_fade'), FADE / PX);
       // dark blue ink, a shade deeper than the line work (premultiplied)
       var A = 0.28;
       gl.uniform4f(loc.ink, 0.11 * A, 0.24 * A, 0.62 * A, A);
@@ -260,13 +286,53 @@
       return true;
     }
 
-    var start = performance.now(), last = 0, drawnScroll = -1, viewer = document.querySelector('.viewer');
+    // Where the text is, in page coordinates. Measured only when the layout
+    // changes; each frame just shifts the zones by the scroll position.
+    var zones = [], zoneData = new Float32Array(ZONES * 4);
+    function measure() {
+      var x = window.scrollX, y = window.scrollY, range = document.createRange();
+      zones = [];
+      Array.prototype.forEach.call(document.querySelectorAll(QUIET), function (el) {
+        var l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+        function add(q) {
+          if (!q.width || !q.height) return;
+          l = Math.min(l, q.left); t = Math.min(t, q.top);
+          r = Math.max(r, q.right); b = Math.max(b, q.bottom);
+        }
+        // the title block is a ruled box, clear to its border; the rest is
+        // fitted to the words themselves, not to the box they sit in
+        if (el.classList.contains('tb')) add(el.getBoundingClientRect());
+        else {
+          var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node;
+          while ((node = walk.nextNode())) {
+            if (!node.data.trim()) continue;
+            range.selectNodeContents(node);
+            Array.prototype.forEach.call(range.getClientRects(), add);
+          }
+        }
+        if (r > l) zones.push({ x: (l + r) / 2 + x, y: (t + b) / 2 + y, w: (r - l) / 2, h: (b - t) / 2 });
+      });
+    }
+    function placeZones() {
+      var n = 0, x = window.scrollX, y = window.scrollY, edge = PAD + FADE;
+      for (var i = 0; i < zones.length && n < ZONES; i++) {
+        var z = zones[i], top = z.y - y;
+        if (top + z.h < -edge || top - z.h > bh * PX + edge) continue;
+        zoneData.set([(z.x - x) / PX, top / PX, z.w / PX, z.h / PX], n++ * 4);
+      }
+      gl.uniform4fv(loc.zone, zoneData);
+      gl.uniform1f(loc.zones, n);
+    }
+
+    var start = performance.now(), last = 0, drawnScroll = -1, drawnY = -1, viewer = document.querySelector('.viewer');
     // Parallax: the screen slides up as the page scrolls down, at DEPTH of its
     // speed. Whole pixels only, so the dots stay crisp. Off with reduced motion.
     function scrolled() { return still ? 0 : Math.round(window.scrollY * DEPTH / PX); }
     function draw(now) {
       drawnScroll = scrolled();
+      drawnY = window.scrollY;
       gl.uniform1f(loc.scroll, drawnScroll);
+      placeZones();
       var t = (now - start) / 1000 + 40;        // start mid-drift, not at the field's origin
       if (still) t = 40;
       gl.uniform1f(loc.t, t);
@@ -281,8 +347,8 @@
       if (!ready) return;
       requestAnimationFrame(frame);
       // 30 frames a second keeps the rolling smooth; while the page scrolls,
-      // every frame, so the parallax keeps up with it
-      if (now - last < 31 && scrolled() === drawnScroll) return;
+      // every frame, so the parallax and the clear zones keep up with it
+      if (now - last < 31 && window.scrollY === drawnY) return;
       if (viewer && viewer.open) return;         // hidden behind the viewer anyway
       last = now;
       draw(now);
@@ -292,6 +358,7 @@
       ready = setup();
       if (!ready) { layer.remove(); return; }
       size();
+      measure();
       gl.uniform1f(loc.h, bh);
       gl.uniform1f(loc.cloud, cloud() / PX);
       draw(performance.now());
@@ -299,10 +366,33 @@
       if (!still) requestAnimationFrame(frame);
     }
 
+    // Anything that moves the text (a resize, a font arriving) changes the
+    // height of the page or of a block in it: measure again
+    function remeasure() {
+      if (!ready) return;
+      measure();
+      if (still) draw(performance.now());
+    }
+    if (window.ResizeObserver) {
+      var watch = new ResizeObserver(remeasure);
+      Array.prototype.forEach.call(document.querySelectorAll('.page, ' + QUIET), function (el) { watch.observe(el); });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+    // With reduced motion nothing redraws by itself, but the clear zones
+    // still have to follow the text as the page scrolls
+    if (still) {
+      var queued = false;
+      window.addEventListener('scroll', function () {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(function () { queued = false; if (ready) draw(performance.now()); });
+      }, { passive: true });
+    }
+
     var resizeTimer = 0;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { if (ready && size()) draw(performance.now()); }, 150);
+      resizeTimer = setTimeout(function () { if (!ready) return; measure(); if (size() || still) draw(performance.now()); }, 150);
     });
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); ready = false; layer.classList.remove('is-on'); });
     canvas.addEventListener('webglcontextrestored', function () { bw = bh = 0; begin(); });

@@ -88,6 +88,11 @@ copy only labels things. It never describes the work.
   and spacing (`CELL`, `RMAX`), pixel size (`PX`), cloud size (`CLOUD`),
   travel speed (`SPEED`), the breath (`BREATH`), parallax (`DEPTH`) and the
   ink color and strength (`u_ink`, `A`).
+- **Clear zones:** the dots shrink away to nothing around small text, so it
+  always sits on clean paper. The large name and email address keep the dots
+  behind them. In the same part of `main.js`, `QUIET` lists what is kept
+  clear, `PAD` is the clean margin and `FADE` is how gradually the dots
+  return. New small text needs adding to `QUIET`.
 - **Detail A** is a close-up of one painting at the photo's full
   resolution, with a small key showing where it comes from.
 - **Printing** the page (or saving it as a PDF) gives a plain catalog on
