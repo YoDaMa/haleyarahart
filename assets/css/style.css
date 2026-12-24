@@ -31,10 +31,11 @@
 }
 
 :root {
-  --ink: #2c4c91;                     /* the sheet's blue: text and line work */
+  --ink: #2c4c91;                     /* the sheet's blue: line work and buttons */
+  --text: #1b2f5e;                    /* a deeper navy for reading */
   --paper: #fff;
   --paper-2: #eef0f4;                 /* behind images while they load */
-  --dim: rgb(44 76 145 / 0.82);
+  --dim: #2c4c91;                     /* small labels: solid, never see-through */
   --rule: rgb(44 76 145 / 0.55);
   --dash: 1px dashed var(--rule);
 
@@ -72,7 +73,7 @@ html:has(dialog[open]) { overflow: hidden; }
 body {
   margin: 0;
   min-height: 100vh;
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--mono);
   font-size: 0.9375rem;
   line-height: 1.5;
@@ -492,7 +493,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   text-transform: uppercase;
 }
 .foot a { text-decoration: none; }
-.foot a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; }
+.foot a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 0.25em; }
 
 /* --------------------------------------------------------------- Viewer */
 
@@ -509,7 +510,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
   overflow: hidden;
   /* A plain white wall for the painting, without the halftone */
   background: var(--paper);
-  color: var(--ink);
+  color: var(--text);
   font-family: var(--mono);
 }
 .viewer .plate { --c: rgb(44 76 145 / 0.7); }
@@ -1077,7 +1078,7 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 
 @media print {
   @page { margin: 14mm; }
-  :root { --ink: #000; --dim: #444; --rule: #999; --paper: #fff; --paper-2: #eee; }
+  :root { --ink: #000; --text: #000; --dim: #444; --rule: #999; --paper: #fff; --paper-2: #eee; }
   html { background: #fff; color-scheme: light; }
   body { color: #000; }
   .sky, .halftone, .viewer, .skip, .tb, .hero .row, .contact .row, .foot a { display: none !important; }

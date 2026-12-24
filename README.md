@@ -88,6 +88,11 @@ copy only labels things. It never describes the work.
   and spacing (`CELL`, `RMAX`), pixel size (`PX`), cloud size (`CLOUD`),
   travel speed (`SPEED`), the breath (`BREATH`), parallax (`DEPTH`) and the
   ink color and strength (`u_ink`, `A`).
+- **Clear zones:** the dots shrink away to nothing around small text, so it
+  always sits on clean paper. The large name and email address keep the dots
+  behind them. In the same part of `main.js`, `QUIET` lists what is kept
+  clear, `PAD` is the clean margin and `FADE` is how gradually the dots
+  return. New small text needs adding to `QUIET`.
 - **Detail A** is a close-up of one painting at the photo's full
   resolution, with a small key showing where it comes from.
 - **Printing** the page (or saving it as a PDF) gives a plain catalog on
@@ -168,12 +173,17 @@ Then open http://localhost:8000.
 ## Publish
 
 **Cloudflare Workers** deploys the site from `main`: every merge to `main`
-goes live, and other branches get a preview address. `wrangler.jsonc` tells
+goes live. `wrangler.jsonc` tells
 Cloudflare to serve this folder as a static site, with `404.html` for
 missing addresses; `.assetsignore` keeps files that aren't part of the site
 (this README, `tools/`, the config) from being published. The Worker's name
 in the Cloudflare dashboard must match `name` in `wrangler.jsonc`. To try it
 the way Cloudflare serves it: `npx wrangler dev`.
+
+**Previews:** every push to another branch builds a preview of the site, and
+Cloudflare comments on the pull request with its address. Anyone with the
+address can open it. This needs the `previews` block in `wrangler.jsonc`,
+even though it is empty: without it the branch build fails.
 
 **GitHub Pages** serves the `gh-pages` branch. To publish from `main`
 instead, go to **Settings → Pages**, pick that branch, and choose
