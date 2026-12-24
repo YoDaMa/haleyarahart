@@ -4,6 +4,11 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "haleyarahart",
   "compatibility_date": "2026-12-21",
+  // Pull requests: Cloudflare builds every branch except main with
+  // `wrangler preview`, which fails without a "previews" block. It can be empty.
+  "previews": {},
+  // give each preview its own public workers.dev address
+  "preview_urls": true,
   "assets": {
     "directory": "./",
     // a missing address gets 404.html, with a real 404 status
