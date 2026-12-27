@@ -74,20 +74,25 @@ copy only labels things. It never describes the work.
   shooting star streaks past behind the content (`later(meteor, …)` in
   `assets/js/main.js` sets the gap). Both switch off when a
   visitor has reduced motion turned on.
-- **Halftone:** a printed halftone screen lies under everything: dark
-  blue 1-bit dots on a 9-point grid, sized by clouds of random shape. Small
-  dots are single pixels and crosses; the biggest are stepped circles that
-  just touch, forming + shapes. The clouds swell and shrink on a slow
-  breath, one every 9 seconds, while they travel across the page from the
-  upper left; their finer detail travels a little faster, so they roll and
-  change as they go. As the page scrolls, the halftone moves up at half
-  its speed (parallax). It's drawn by the graphics card at 30 frames a
-  second, pauses while the viewer is open, holds still with reduced
-  motion, and is skipped on devices without graphics acceleration (and in
-  print). To adjust it, see `the halftone` in `assets/js/main.js`: dot size
-  and spacing (`CELL`, `RMAX`), pixel size (`PX`), cloud size (`CLOUD`),
-  travel speed (`SPEED`), the breath (`BREATH`), parallax (`DEPTH`) and the
-  ink color and strength (`u_ink`, `A`).
+- **Halftone:** a printed halftone screen lies under everything: dark blue
+  1-bit dots on a 9-point grid, sized by clouds of random shape. Small dots
+  are single pixels and crosses; the biggest are stepped circles that just
+  touch, forming + shapes. The clouds swell and shrink on a slow breath, one
+  every 9 seconds, while they travel across the page from the upper left;
+  their finer detail travels a little faster, so they roll and change as
+  they go. As the page scrolls, the halftone moves up at half its speed
+  (parallax). The drawing itself scrolls with the page, and the script only
+  eases it back to make the parallax: Safari on iPhone reports the scroll
+  position late while its toolbar shrinks, and this keeps the dots gliding
+  there and the clear zones on their text. It's drawn by the graphics card
+  at 30 frames a second (every frame during a scroll), pauses while the
+  viewer is open, holds still on the page with reduced motion, and is
+  skipped on devices without graphics acceleration (and in print). To adjust
+  it, see `the halftone` in `assets/js/main.js`: dot size and spacing
+  (`CELL`, `RMAX`), pixel size (`PX`), cloud size (`CLOUD`), travel speed
+  (`SPEED`), the breath (`BREATH`), parallax (`DEPTH`), how closely it
+  follows the scrolling (`EASE`) and the ink color and strength (`u_ink`,
+  `A`).
 - **Clear zones:** the dots shrink away to nothing around small text, so it
   always sits on clean paper. The large name and email address keep the dots
   behind them. In the same part of `main.js`, `QUIET` lists what is kept
