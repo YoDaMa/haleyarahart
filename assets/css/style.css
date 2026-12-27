@@ -32,7 +32,7 @@
 
 :root {
   --ink: #2c4c91;                     /* the sheet's blue: line work and buttons */
-  --text: #1b2f5e;                    /* a deeper navy for reading */
+  --text: #2c4c91;                    /* reading text: the same blue */
   --paper: #fff;
   --paper-2: #eef0f4;                 /* behind images while they load */
   --dim: #2c4c91;                     /* small labels: solid, never see-through */
