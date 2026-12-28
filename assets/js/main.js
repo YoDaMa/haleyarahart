@@ -138,6 +138,16 @@
      BREATH seconds for one swell and shrink of the clouds
      DEPTH parallax: how far the screen moves for each point the page
            scrolls (0 = pinned to the screen, 1 = scrolls with the page)
+     EASE  how closely the parallax follows the scrolling (higher = tighter)
+     OVER  how far the drawing reaches past the screen, above and below
+
+     The drawing lies on the page and scrolls with it, like the text; the
+     script only slides it back to make the parallax, and eases that. This
+     matters on iPhones: while Safari's toolbar shrinks, at the start of a
+     scroll, the script is told the scroll position only about ten times a
+     second. Moved by the script alone, the dots froze and jumped there, and
+     the clear zones slipped off their text. OVER is the spare drawing that
+     scrolls into view before the script hears of it.
 
      The dots shrink away to nothing around small text, so it always sits on
      clean paper. The big type (the name, the email address) is left alone:
@@ -148,9 +158,10 @@
      ZONES most zones on screen at once */
 
   (function halftone() {
-    var PX = 1, CELL = 9, RMAX = 4.4, SPEED = 50, BREATH = 11.5, DEPTH = 0.5;
+    var PX = 1, CELL = 9, RMAX = 4.4, SPEED = 50, BREATH = 11.5, DEPTH = 0.5, EASE = 14;
     var QUIET = '.tb, .row > :not(i), .hero__note, .piece__caption, .detail__caption, .info__text, .spec, .contact__more, .foot > *';
     var PAD = 8, FADE = 36, ZONES = 24;
+    var OVER = window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 360 : 200;
     function cloud() { return Math.max(170, Math.min(340, document.documentElement.clientWidth * 0.24)); }
     var layer = document.createElement('div');
     layer.className = 'halftone';
@@ -180,7 +191,7 @@
       '#endif',
       'uniform float u_h;',       // canvas height, in bitmap pixels
       'uniform float u_t;',       // seconds
-      'uniform float u_scroll;',  // parallax offset, bitmap pixels
+      'uniform float u_from;',    // where the canvas starts in the dot field, bitmap pixels
       'uniform vec2 u_drift;',    // how far the clouds have travelled, in cloud sizes
       'uniform float u_breath;',  // 0 (out) .. 1 (in)
       'uniform vec4 u_ink;',      // dot color, premultiplied
@@ -205,7 +216,7 @@
       '                 mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);',
       '}',
       'void main() {',
-      '  vec2 px = floor(vec2(gl_FragCoord.x, u_h - gl_FragCoord.y + u_scroll));',
+      '  vec2 px = floor(vec2(gl_FragCoord.x, u_h - gl_FragCoord.y + u_from));',
       '  vec2 cell = floor(px / u_cell);',
       '  vec2 center = cell * u_cell + floor(u_cell * 0.5);',
       '  vec2 q = center / u_cloud;',
@@ -220,7 +231,7 @@
       '  cov *= 0.75 + 0.5 * hash(vec3(cell, 3.0));',  // grain: no two dots quite alike
       '  float r = sqrt(clamp(cov, 0.0, 1.0)) * u_rmax;',
       // near text the dots shrink away, whole dots at a time
-      '  vec2 at = center - vec2(0.0, u_scroll);',
+      '  vec2 at = center - vec2(0.0, u_from);',
       '  float gap = 1e4;',
       '  for (int i = 0; i < ' + ZONES + '; i++) {',
       '    if (float(i) >= u_zones) break;',
@@ -256,7 +267,7 @@
       gl.enableVertexAttribArray(p);
       gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
       loc = { h: gl.getUniformLocation(prog, 'u_h'), t: gl.getUniformLocation(prog, 'u_t'),
-              drift: gl.getUniformLocation(prog, 'u_drift'), breath: gl.getUniformLocation(prog, 'u_breath'), scroll: gl.getUniformLocation(prog, 'u_scroll'), ink: gl.getUniformLocation(prog, 'u_ink') };
+              drift: gl.getUniformLocation(prog, 'u_drift'), breath: gl.getUniformLocation(prog, 'u_breath'), from: gl.getUniformLocation(prog, 'u_from'), ink: gl.getUniformLocation(prog, 'u_ink') };
       gl.uniform1f(gl.getUniformLocation(prog, 'u_cell'), CELL);
       gl.uniform1f(gl.getUniformLocation(prog, 'u_rmax'), RMAX);
       loc.cloud = gl.getUniformLocation(prog, 'u_cloud');
@@ -271,11 +282,11 @@
     }
 
     // One bitmap pixel = PX screen points, scaled up without smoothing. Sized to
-    // the whole screen so phone toolbars sliding away never resize it.
+    // the whole screen (and OVER) so phone toolbars sliding away never resize it.
     var bw = 0, bh = 0;
     function size() {
       var w = Math.ceil(document.documentElement.clientWidth / PX);
-      var h = Math.ceil(Math.max(window.innerHeight, screen.height || 0) / PX);
+      var h = Math.ceil((Math.max(window.innerHeight, screen.height || 0) + 2 * OVER) / PX);
       if (w === bw && h === bh) return false;
       bw = w; bh = h;
       canvas.width = bw; canvas.height = bh;
@@ -287,7 +298,7 @@
     }
 
     // Where the text is, in page coordinates. Measured only when the layout
-    // changes; each frame just shifts the zones by the scroll position.
+    // changes; each frame just shifts the zones to where the canvas lies.
     var zones = [], zoneData = new Float32Array(ZONES * 4);
     function measure() {
       var x = window.scrollX, y = window.scrollY, range = document.createRange();
@@ -314,24 +325,48 @@
       });
     }
     function placeZones() {
-      var n = 0, x = window.scrollX, y = window.scrollY, edge = PAD + FADE;
+      var n = 0, edge = PAD + FADE;
       for (var i = 0; i < zones.length && n < ZONES; i++) {
-        var z = zones[i], top = z.y - y;
+        var z = zones[i], top = z.y - canvasTop;
         if (top + z.h < -edge || top - z.h > bh * PX + edge) continue;
-        zoneData.set([(z.x - x) / PX, top / PX, z.w / PX, z.h / PX], n++ * 4);
+        zoneData.set([z.x / PX, top / PX, z.w / PX, z.h / PX], n++ * 4);
       }
       gl.uniform4fv(loc.zone, zoneData);
       gl.uniform1f(loc.zones, n);
     }
 
-    var start = performance.now(), last = 0, drawnScroll = -1, drawnY = -1, viewer = document.querySelector('.viewer');
-    // Parallax: the screen slides up as the page scrolls down, at DEPTH of its
-    // speed. Whole pixels only, so the dots stay crisp. Off with reduced motion.
-    function scrolled() { return still ? 0 : Math.round(window.scrollY * DEPTH / PX); }
+    // Parallax: the canvas slides down the page at 1 - DEPTH of the scrolling
+    // speed, so on the screen the dots move up at DEPTH of it. The slide chases
+    // the scroll position on a soft spring (critically damped: no bounce), so
+    // late news of the position becomes a glide instead of a jump. With reduced
+    // motion there is none: the dots simply scroll with the page.
+    var eased = 0, speed = 0;                    // the position the slide has reached, points a second
+    function follow(dt) {
+      var y = window.scrollY, gap = eased - y, push = (speed + EASE * gap) * dt, fade = Math.exp(-EASE * dt);
+      speed = (speed - EASE * push) * fade;
+      eased = y + (gap + push) * fade;
+      if (Math.abs(eased - y) < 0.1 && Math.abs(speed) < 2) { eased = y; speed = 0; }
+    }
+    // Lay the canvas over the screen, most of the spare drawing ahead of the
+    // scrolling, or evenly above and below once at rest. When it runs low,
+    // start the canvas further along the dot field: whole cells at a time, so
+    // every dot stays where it was.
+    var from = 0, canvasTop = 0, drawnY = 0;
+    function place() {
+      var y = window.scrollY, slide = still ? 0 : (1 - DEPTH) * eased, step = CELL * PX;
+      var above = y - from - slide, below = 2 * OVER - above, way = Math.sign(y - drawnY);
+      var low = way > 0 ? below < OVER : way < 0 ? above < OVER : eased === y && Math.min(above, below) < OVER * 0.75;
+      if (low || above < 0 || below < 0) from = Math.floor((y - slide - OVER * (1 - 0.5 * way)) / step) * step;
+      drawnY = y;
+      var dpr = window.devicePixelRatio || 1;    // whole device pixels, so the dots stay crisp
+      canvasTop = Math.round((from + slide) * dpr) / dpr;
+      canvas.style.transform = 'translate3d(0, ' + canvasTop + 'px, 0)';
+      gl.uniform1f(loc.from, from / PX);
+    }
+
+    var start = performance.now(), last = 0, before = 0, viewer = document.querySelector('.viewer');
     function draw(now) {
-      drawnScroll = scrolled();
-      drawnY = window.scrollY;
-      gl.uniform1f(loc.scroll, drawnScroll);
+      place();
       placeZones();
       var t = (now - start) / 1000 + 40;        // start mid-drift, not at the field's origin
       if (still) t = 40;
@@ -346,10 +381,13 @@
     function frame(now) {
       if (!ready) return;
       requestAnimationFrame(frame);
-      // 30 frames a second keeps the rolling smooth; while the page scrolls,
-      // every frame, so the parallax and the clear zones keep up with it
-      if (now - last < 31 && window.scrollY === drawnY) return;
+      var dt = Math.max(0, now - before) / 1000;
+      before = now;
       if (viewer && viewer.open) return;         // hidden behind the viewer anyway
+      // 30 frames a second keeps the rolling smooth; while the page scrolls or
+      // the parallax is catching up, every frame
+      if (now - last < 31 && window.scrollY === drawnY && eased === drawnY) return;
+      follow(dt);
       last = now;
       draw(now);
     }
@@ -361,7 +399,8 @@
       measure();
       gl.uniform1f(loc.h, bh);
       gl.uniform1f(loc.cloud, cloud() / PX);
-      draw(performance.now());
+      eased = window.scrollY; speed = 0; from = -Infinity;   // lay it out afresh
+      draw(before = performance.now());
       requestAnimationFrame(function () { layer.classList.add('is-on'); });
       if (!still) requestAnimationFrame(frame);
     }
@@ -378,8 +417,8 @@
       Array.prototype.forEach.call(document.querySelectorAll('.page, ' + QUIET), function (el) { watch.observe(el); });
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
-    // With reduced motion nothing redraws by itself, but the clear zones
-    // still have to follow the text as the page scrolls
+    // With reduced motion nothing redraws by itself, but the canvas still has
+    // to be moved along as the page scrolls
     if (still) {
       var queued = false;
       window.addEventListener('scroll', function () {

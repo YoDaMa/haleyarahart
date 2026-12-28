@@ -32,7 +32,7 @@
 
 :root {
   --ink: #2c4c91;                     /* the sheet's blue: line work and buttons */
-  --text: #1b2f5e;                    /* a deeper navy for reading */
+  --text: #2c4c91;                    /* reading text: the same blue */
   --paper: #fff;
   --paper-2: #eef0f4;                 /* behind images while they load */
   --dim: #2c4c91;                     /* small labels: solid, never see-through */
@@ -59,6 +59,7 @@
 *::after { box-sizing: border-box; }
 
 html {
+  position: relative;                 /* the halftone is laid out against the whole page */
   background: var(--paper) url("../img/grain.png") repeat;
   background-size: 128px;
   color-scheme: light;
@@ -961,13 +962,16 @@ h1, h2, h3, p, dl, dd { margin: 0; }
 /* ------------------------------------------------------------ Night sky */
 /* Now and then a meteor streaks past behind the sheet. Added by main.js. */
 
-/* The halftone screen (drawn by main.js): fixed behind everything, scaled up
-   2x with hard pixel edges, fading in once its first frame is ready. */
+/* The halftone screen (drawn by main.js): behind everything, with hard pixel
+   edges, fading in once its first frame is ready. It covers the whole page and
+   scrolls with it; the canvas inside is a little taller than the screen, and
+   main.js moves it along. */
 .halftone {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
+  overflow-anchor: none;              /* never what the browser holds its place by */
   pointer-events: none;
   opacity: 0;
   transition: opacity 2s ease;
